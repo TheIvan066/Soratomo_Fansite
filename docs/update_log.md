@@ -2,6 +2,10 @@
 
 ## <span style="color: grey">Beta 1.0.9 - 17/11/2026</span>
 * Sorapa Pia Arena 2026 Updates
+* Goods page now in beta test
+
+## <span style="color: grey">Beta 1.0.9 - 17/11/2026</span>
+* Sorapa Pia Arena 2026 Updates
 * Added auto scrolling in the chords section
 * Reworked the goods page, which might now take some time to load
 
