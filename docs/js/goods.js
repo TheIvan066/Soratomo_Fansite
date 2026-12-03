@@ -33,6 +33,7 @@ let goodsDateTo = '';
 let goodsSortOrder = 'date_desc';
 
 //image
+const GOODS_NOT_AVAILABLE_IMAGE = '/assets/goods_images/not_available.png';
 let imageZoomMode = 'none';
 let imageHoldTimer = null;
 let imagePointerDownPos = null;
@@ -82,6 +83,22 @@ function formatMsrpValue(msrp, lang = goodsActiveLanguage) {
         return getI18n('msrp_needs_confirmation', lang);
     }
     return normalized;
+}
+
+function applyImageFallback(imgEl, src, alt = '') {
+    if (!imgEl) return;
+    const resolvedSrc = (src && String(src).trim()) || GOODS_NOT_AVAILABLE_IMAGE;
+
+    imgEl.onerror = () => {
+        imgEl.onerror = null;
+        imgEl.src = GOODS_NOT_AVAILABLE_IMAGE;
+        imgEl.dataset.zoomSrc = GOODS_NOT_AVAILABLE_IMAGE;
+    };
+
+    imgEl.alt = alt;
+    imgEl.dataset.zoomSrc = resolvedSrc;
+    imgEl.dataset.zoomAlt = alt;
+    imgEl.src = resolvedSrc;
 }
 
 document.addEventListener("DOMContentLoaded", startGoodsEngine);
@@ -1024,7 +1041,6 @@ function openGoodsDetailModal(item) {
     const closeBtn = document.getElementById("goods-detail-close-btn");
 
     const itemName = getLocalizedName(item);
-    const imgSrc = item.pictureUrl || '';
 
     if (closeBtn) {
         closeBtn.title = getI18n('close_modal');
@@ -1032,10 +1048,9 @@ function openGoodsDetailModal(item) {
     }
 
     if (imgEl) {
-        imgEl.src = imgSrc;
-        imgEl.alt = itemName;
-        imgEl.style.display = imgSrc ? "block" : "none";
-        attachZoomHandlersToThumbnail(imgEl, imgSrc, itemName);
+        imgEl.style.display = "block";
+        applyImageFallback(imgEl, item.pictureUrl, itemName);
+        attachZoomHandlersToThumbnail(imgEl, imgEl.dataset.zoomSrc, itemName);
     }
 
     if (titleEl) titleEl.textContent = itemName;
@@ -1144,12 +1159,16 @@ function clearImageHoldTimer() {
 }
 
 function openImageZoom(src, alt, mode) {
-    if (!src) return;
     const overlay = document.getElementById("goods-image-zoom-overlay");
     const zoomImg = document.getElementById("goods-image-zoom-img");
     if (!overlay || !zoomImg) return;
 
-    zoomImg.src = src;
+    const resolvedSrc = (src && String(src).trim()) || GOODS_NOT_AVAILABLE_IMAGE;
+    zoomImg.onerror = () => {
+        zoomImg.onerror = null;
+        zoomImg.src = GOODS_NOT_AVAILABLE_IMAGE;
+    };
+    zoomImg.src = resolvedSrc;
     zoomImg.alt = alt || "";
     imageZoomMode = mode;
     overlay.classList.add("open");
@@ -1162,19 +1181,22 @@ function closeImageZoom() {
     imageZoomMode = 'none';
     imagePointerDownPos = null;
     if (overlay) overlay.classList.remove("open");
-    if (zoomImg) zoomImg.removeAttribute("src");
+    if (zoomImg) {
+        zoomImg.onerror = null;
+        zoomImg.removeAttribute("src");
+    }
 }
 
 function attachZoomHandlersToThumbnail(imgEl, src, alt) {
-    if (!imgEl || !src) return;
+    if (!imgEl) return;
+    const resolvedSrc = (src && String(src).trim()) || GOODS_NOT_AVAILABLE_IMAGE;
+    imgEl.dataset.zoomSrc = imgEl.dataset.zoomSrc || resolvedSrc;
+    imgEl.dataset.zoomAlt = alt || "";
+
     if (imgEl.dataset.zoomBound === "true") {
-        imgEl.dataset.zoomSrc = src;
-        imgEl.dataset.zoomAlt = alt || "";
         return;
     }
     imgEl.dataset.zoomBound = "true";
-    imgEl.dataset.zoomSrc = src;
-    imgEl.dataset.zoomAlt = alt || "";
     imgEl.draggable = false;
 
     imgEl.addEventListener("contextmenu", (e) => {
@@ -1188,7 +1210,7 @@ function attachZoomHandlersToThumbnail(imgEl, src, alt) {
         clearImageHoldTimer();
         imagePointerDownPos = { x: e.clientX, y: e.clientY };
 
-        const currentSrc = imgEl.dataset.zoomSrc || src;
+        const currentSrc = imgEl.dataset.zoomSrc || imgEl.currentSrc || resolvedSrc;
         const currentAlt = imgEl.dataset.zoomAlt || alt;
 
         imageHoldTimer = setTimeout(() => {
@@ -1222,7 +1244,7 @@ function attachZoomHandlersToThumbnail(imgEl, src, alt) {
         }
 
         if (hadPendingHoldTimer) {
-            const currentSrc = imgEl.dataset.zoomSrc || src;
+            const currentSrc = imgEl.dataset.zoomSrc || imgEl.currentSrc || resolvedSrc;
             const currentAlt = imgEl.dataset.zoomAlt || alt;
             if (imageZoomMode === 'toggled') {
                 closeImageZoom();
@@ -2285,10 +2307,9 @@ function renderGoodsTable() {
         const tdPic = document.createElement("td");
         tdPic.style.cssText = "padding: 0.5rem 0.35rem; text-align: center; vertical-align: middle;";
         const imgEl = document.createElement("img");
-        imgEl.src = item.pictureUrl || '';
-        imgEl.alt = itemName;
         imgEl.className = "goods-thumb-img";
-        attachZoomHandlersToThumbnail(imgEl, item.pictureUrl || '', itemName);
+        applyImageFallback(imgEl, item.pictureUrl, itemName);
+        attachZoomHandlersToThumbnail(imgEl, imgEl.dataset.zoomSrc, itemName);
         tdPic.appendChild(imgEl);
 
         const tdTags = document.createElement("td");

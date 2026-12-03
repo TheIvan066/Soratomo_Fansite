@@ -19,6 +19,7 @@ import requests
 SPREADSHEET_ID = "1KUBjEnonmSb0qazWlnv12LCxXtwpSflFa2vsiSI19hg"
 MAIN_SHEET_NAME = "Main"
 TAGS_SHEET_NAME = "Tags_mappings"
+TRANSLATIONS_SHEET_NAME = "Translations"
 
 REPO_ROOT = Path(__file__).resolve().parent
 OUTPUT_JSON_PATH = REPO_ROOT / "docs" / "data" / "goods.json"
@@ -27,6 +28,7 @@ WEB_IMAGE_PREFIX = "/assets/goods_images"
 
 LOCAL_MAIN_CSV = REPO_ROOT / "Sora_Goods_Main.csv"
 LOCAL_TAGS_CSV = REPO_ROOT / "Sora_Goods_Tags_mappings.csv"
+LOCAL_TRANSLATIONS_CSV = REPO_ROOT / "Sora_Goods_Translations.csv"
 
 MAX_WORKERS = 10
 REQUEST_TIMEOUT = 20
@@ -210,7 +212,101 @@ EVENT_TRANSLATIONS: Dict[str, Tuple[str, str]] = {
 }
 
 
-def translate_event(raw_event: str) -> Tuple[str, str, str]:
+# ==============================================================================
+# TRANSLATIONS SHEET GLOSSARY & CONCATENATION HELPERS
+# ==============================================================================
+def build_translation_glossary(
+    translation_rows: List[Dict[str, str]],
+) -> List[Tuple[str, str, str]]:
+    """
+    Parses rows from the 'Translations' sheet ('Japanese', 'English', 'Chinese')
+    and sorts longest-first so compound terms match before shorter substrings.
+    """
+    entries: List[Tuple[str, str, str]] = []
+    seen = set()
+    for row in translation_rows:
+        ja = row.get("Japanese", "").strip()
+        en = row.get("English", "").strip()
+        zh = row.get("Chinese", "").strip()
+        if ja and ja not in seen:
+            seen.add(ja)
+            entries.append((ja, en or ja, zh or ja))
+    entries.sort(key=lambda item: len(item[0]), reverse=True)
+    return entries
+
+
+def _is_ascii_word_char(ch: str) -> bool:
+    return bool(re.match(r"[A-Za-z0-9]", ch))
+
+
+def _needs_space(prev_str: str, next_str: str) -> bool:
+    if not prev_str or not next_str:
+        return False
+    if prev_str[-1].isspace() or next_str[0].isspace():
+        return False
+    return _is_ascii_word_char(prev_str[-1]) and _is_ascii_word_char(next_str[0])
+
+
+def apply_glossary_translation(
+    raw_ja: str,
+    glossary: List[Tuple[str, str, str]],
+) -> Tuple[str, str]:
+    """
+    Translates Japanese text into (English, Traditional Chinese) using non-overlapping
+    longest-match replacement from the 'Translations' sheet without re-scanning
+    already-replaced spans.
+    """
+    text = raw_ja.strip()
+    if not text:
+        return ("", "")
+
+    for ja, en, zh in glossary:
+        if text == ja:
+            return (en, zh)
+
+    def _replace_lang(src: str, lang_idx: int) -> str:
+        spans: List[Tuple[int, int, str]] = []
+        occupied = [False] * len(src)
+        for ja, en, zh in glossary:
+            replacement = en if lang_idx == 1 else zh
+            start = 0
+            while True:
+                idx = src.find(ja, start)
+                if idx == -1:
+                    break
+                end = idx + len(ja)
+                if not any(occupied[idx:end]):
+                    for i in range(idx, end):
+                        occupied[i] = True
+                    spans.append((idx, end, replacement))
+                start = end
+
+        spans.sort(key=lambda s: s[0])
+        tokens: List[str] = []
+        cursor = 0
+        for s_idx, e_idx, rep in spans:
+            if cursor < s_idx:
+                tokens.append(src[cursor:s_idx])
+            tokens.append(rep)
+            cursor = e_idx
+        if cursor < len(src):
+            tokens.append(src[cursor:])
+
+        joined = ""
+        for tok in tokens:
+            if _needs_space(joined, tok):
+                joined += " " + tok
+            else:
+                joined += tok
+        return re.sub(r"\s+", " ", joined).strip()
+
+    return (_replace_lang(text, 1), _replace_lang(text, 2))
+
+
+def translate_event(
+    raw_event: str,
+    glossary: Optional[List[Tuple[str, str, str]]] = None,
+) -> Tuple[str, str, str]:
     """
     Returns (ja_prefix, en_prefix, zh_prefix) for Column B ('イベント').
     If 'N/A' or blank, returns empty strings.
@@ -218,6 +314,11 @@ def translate_event(raw_event: str) -> Tuple[str, str, str]:
     ev = " ".join(raw_event.strip().split())
     if not ev or ev.upper() == "N/A":
         return ("", "", "")
+
+    if glossary:
+        for ja, en, zh in glossary:
+            if ev == ja:
+                return (ev, en, zh)
 
     if ev in EVENT_TRANSLATIONS:
         en_val, zh_val = EVENT_TRANSLATIONS[ev]
@@ -239,13 +340,17 @@ def translate_event(raw_event: str) -> Tuple[str, str, str]:
         title = m_rel.group(1)
         return (ev, f"'{title}' Release", f"「{title}」發行")
 
+    if glossary:
+        fb_en, fb_zh = apply_glossary_translation(ev, glossary)
+        return (ev, fb_en or ev, fb_zh or ev)
+
     return (ev, ev, ev)
 
 
 def concat_event_and_name(event_prefix: str, item_name: str) -> str:
     """
-    Concatenates Column B prefix + ' ' + item name (Columns C, D, or E),
-    avoiding accidental duplicate prefix if item_name already starts with it.
+    Concatenates Column B prefix + item name (Columns C, D, or E) cleanly:
+    avoids duplicate prefixes and inserts a space when joining ASCII words.
     """
     ev = event_prefix.strip()
     nm = item_name.strip()
@@ -255,13 +360,19 @@ def concat_event_and_name(event_prefix: str, item_name: str) -> str:
         return ev
     if nm.lower().startswith(ev.lower()):
         return nm
-    return f"{ev} {nm}"
+    if _needs_space(ev, nm):
+        return f"{ev} {nm}"
+    return f"{ev}{nm}"
 
 
 # ==============================================================================
 # GOOGLE SHEET FETCHING
 # ==============================================================================
-def fetch_sheet_rows(sheet_name: str, fallback_csv: Optional[Path] = None) -> List[Dict[str, str]]:
+def fetch_sheet_rows(
+    sheet_name: str,
+    fallback_csv: Optional[Path] = None,
+    optional: bool = False,
+) -> List[Dict[str, str]]:
     encoded_sheet = urllib.parse.quote(sheet_name)
     url = (
         f"https://docs.google.com/spreadsheets/d/{SPREADSHEET_ID}"
@@ -281,6 +392,9 @@ def fetch_sheet_rows(sheet_name: str, fallback_csv: Optional[Path] = None) -> Li
             with fallback_csv.open("r", encoding="utf-8-sig", newline="") as f:
                 reader = csv.DictReader(f)
                 return [{k.strip(): (v or "").strip() for k, v in row.items() if k is not None} for row in reader]
+        if optional:
+            print(f"[WARN] Optional sheet '{sheet_name}' unavailable ({exc}); continuing without it.")
+            return []
         raise
 
 
@@ -396,7 +510,6 @@ def _build_candidate_urls_and_headers(url: str) -> List[Tuple[str, Dict[str, str
 
     candidates: List[Tuple[str, Dict[str, str]]] = [(url, hdrs)]
 
-    # If it's a Wayback Machine URL, also try the direct target URL as a fallback
     m_wb = WAYBACK_PREFIX_RE.match(url)
     if m_wb:
         orig_target = m_wb.group(1)
@@ -408,13 +521,6 @@ def _build_candidate_urls_and_headers(url: str) -> List[Tuple[str, Dict[str, str
 
 
 def download_single_image(url: str, stem: str, dest_dir: Path) -> Tuple[Optional[str], bool]:
-    """
-    Attempts to download an image to dest_dir/<stem>.<ext>.
-    Returns:
-      (local_web_path, False) on success or existing local file
-      (None, True) if blocked by 403/429 across attempts (so caller keeps original remote URL)
-      (None, False) on other download failures
-    """
     for existing in dest_dir.glob(f"{stem}.*"):
         if existing.is_file() and existing.stat().st_size > 0:
             return (f"{WEB_IMAGE_PREFIX}/{existing.name}", False)
@@ -453,6 +559,7 @@ def download_single_image(url: str, stem: str, dest_dir: Path) -> Tuple[Optional
 
     return (None, blocked_403_429)
 
+
 def format_release_date(raw_date: str) -> str:
     d = raw_date.strip()
     if not d or d.upper() == "N/A":
@@ -464,6 +571,7 @@ def format_msrp(raw_price: str) -> str:
     if raw_price is None:
         return ""
     return raw_price
+
 
 def parse_links(raw_links: str) -> List[Dict[str, object]]:
     if not raw_links or raw_links.strip().upper() == "N/A":
@@ -484,17 +592,22 @@ def parse_links(raw_links: str) -> List[Dict[str, object]]:
         })
     return result
 
+
 def main():
     IMAGES_DIR.mkdir(parents=True, exist_ok=True)
     OUTPUT_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
 
     main_rows = fetch_sheet_rows(MAIN_SHEET_NAME, LOCAL_MAIN_CSV)
     tags_rows = fetch_sheet_rows(TAGS_SHEET_NAME, LOCAL_TAGS_CSV)
+    translation_rows = fetch_sheet_rows(
+        TRANSLATIONS_SHEET_NAME, LOCAL_TRANSLATIONS_CSV, optional=True
+    )
 
     valid_rows = [r for r in main_rows if r.get("Name (Original Japanese)", "").strip()]
     print(f"[INFO] Processing {len(valid_rows)} valid merchandise rows...")
 
     tag_lookup = build_tag_lookup(tags_rows)
+    translation_glossary = build_translation_glossary(translation_rows)
     unmapped_tags = set()
 
     url_to_stem: Dict[str, str] = {}
@@ -532,14 +645,19 @@ def main():
 
     goods_list = []
     for row in valid_rows:
-        _, ev_en, ev_zh = translate_event(row.get("イベント", ""))
+        _, ev_en, ev_zh = translate_event(row.get("イベント", ""), translation_glossary)
         ev_ja = " ".join(row.get("イベント", "").strip().split())
         if ev_ja.upper() == "N/A":
             ev_ja = ""
 
         raw_ja = row.get("Name (Original Japanese)", "").strip()
-        raw_en = row.get("Name (English)", "").strip() or raw_ja
-        raw_zh = row.get("Name (Traditional Chinese)", "").strip() or raw_ja
+        raw_en = row.get("Name (English)", "").strip()
+        raw_zh = row.get("Name (Traditional Chinese)", "").strip()
+
+        if not raw_en or not raw_zh:
+            fb_en, fb_zh = apply_glossary_translation(raw_ja, translation_glossary)
+            raw_en = raw_en or fb_en or raw_ja
+            raw_zh = raw_zh or fb_zh or raw_ja
 
         full_ja = concat_event_and_name(ev_ja, raw_ja)
         full_en = concat_event_and_name(ev_en, raw_en)
@@ -548,6 +666,11 @@ def main():
         desc_ja = row.get("Other description", "").strip()
         desc_zh = row.get("Description (Traditional Chinese)", "").strip()
         desc_en = row.get("Description (English)", "").strip()
+
+        if desc_ja and (not desc_en or not desc_zh):
+            fb_desc_en, fb_desc_zh = apply_glossary_translation(desc_ja, translation_glossary)
+            desc_en = desc_en or fb_desc_en
+            desc_zh = desc_zh or fb_desc_zh
 
         img_url = row.get("Image Link", "").strip()
         picture_url = url_to_local_web_path.get(img_url, img_url if img_url.startswith("http") else "")
