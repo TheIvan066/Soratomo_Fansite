@@ -1,5 +1,5 @@
 function getTagConfig(tag) {
-    const t = tag.trim().toLowerCase();
+    const t = String(tag).trim().toLowerCase();
 
     for (const rule of TAG_PATTERN_RULES) {
         if (rule.pattern.test(t) || t === rule.parent) {
@@ -51,18 +51,60 @@ const FALLBACK_I18N = {
     sort_name: 'Order of Name',
     side_btn: 'Filters',
     drawer_title: 'Filters & Search',
-    collapse_sidebar: 'Collapse Menu'
+    collapse_sidebar: 'Collapse Menu',
+    msrp_label: 'MSRP',
+    msrp_na_see_desc: 'N/A or see descriptions',
+    msrp_needs_confirmation: 'Needs confirmation',
+    description_label: 'Description',
+    links_label: 'Links',
+    link_fallback_label: 'Official Link',
+    close_modal: 'Close',
+    not_available: '—'
 };
 
-function getI18n(key) {
-    const dict = (typeof goodsDict !== 'undefined' && goodsDict[goodsActiveLanguage]) || {};
+function getI18n(key, lang = goodsActiveLanguage) {
+    const dict = (typeof goodsDict !== 'undefined' && goodsDict[lang]) || {};
     if (dict[key] !== undefined) return dict[key];
     const enDict = (typeof goodsDict !== 'undefined' && goodsDict.en) || {};
     if (enDict[key] !== undefined) return enDict[key];
     return FALLBACK_I18N[key] || key;
 }
 
+function formatMsrpValue(msrp, lang = goodsActiveLanguage) {
+    if (msrp === undefined || msrp === null || String(msrp).trim() === '') {
+        return getI18n('not_available', lang);
+    }
+    const normalized = String(msrp).trim();
+    if (normalized === '-1') {
+        return getI18n('msrp_na_see_desc', lang);
+    }
+    if (normalized === '-2') {
+        return getI18n('msrp_needs_confirmation', lang);
+    }
+    return normalized;
+}
+
 document.addEventListener("DOMContentLoaded", startGoodsEngine);
+
+function pruneExtraTableHeaders() {
+    const root = document.getElementById("goods-app-root");
+    const table = root?.querySelector("table") || document.getElementById("goods-table-body")?.closest("table");
+    if (!table) return;
+
+    table.querySelectorAll("colgroup").forEach(colgroup => {
+        const cols = Array.from(colgroup.children).filter(el => el.tagName === "COL");
+        cols.slice(4).forEach(extraCol => extraCol.remove());
+        colgroup.querySelectorAll("col").forEach(col => {
+            col.removeAttribute("style");
+            col.removeAttribute("width");
+        });
+    });
+
+    table.querySelectorAll("thead tr").forEach(tr => {
+        const headers = Array.from(tr.children).filter(el => el.tagName === "TH");
+        headers.slice(4).forEach(extraTh => extraTh.remove());
+    });
+}
 
 function injectGoodsStyles() {
     if (!document.getElementById("goods-mobile-responsive-css")) {
@@ -108,11 +150,12 @@ function injectGoodsStyles() {
                 100% { transform: rotate(0deg); }
             }
 
-            /* Ensure full table content is visible without right-edge clipping at any zoom/width */
+            /* Ensure full table content fits without horizontal scrollbar or right-edge gap */
             #goods-app-root {
                 width: 100%;
                 max-width: 100%;
                 min-width: 0;
+                overflow-x: hidden;
                 box-sizing: border-box;
             }
 
@@ -120,8 +163,7 @@ function injectGoodsStyles() {
                 width: 100%;
                 max-width: 100%;
                 min-width: 0;
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
+                overflow-x: hidden;
                 border-radius: 0.5rem;
                 box-sizing: border-box;
             }
@@ -130,9 +172,29 @@ function injectGoodsStyles() {
                 width: 100%;
                 max-width: 100%;
                 min-width: 0;
-                table-layout: auto;
+                table-layout: fixed;
                 border-collapse: collapse;
                 box-sizing: border-box;
+            }
+
+            #goods-table-scroll-wrap th:nth-child(1),
+            #goods-table-scroll-wrap td:nth-child(1) {
+                width: 38%;
+            }
+
+            #goods-table-scroll-wrap th:nth-child(2),
+            #goods-table-scroll-wrap td:nth-child(2) {
+                width: 104px;
+            }
+
+            #goods-table-scroll-wrap th:nth-child(3),
+            #goods-table-scroll-wrap td:nth-child(3) {
+                width: 32%;
+            }
+
+            #goods-table-scroll-wrap th:nth-child(4),
+            #goods-table-scroll-wrap td:nth-child(4) {
+                width: 110px;
             }
 
             #goods-table-scroll-wrap th,
@@ -142,9 +204,34 @@ function injectGoodsStyles() {
                 word-break: break-word;
             }
 
+            .goods-name-trigger {
+                display: block;
+                width: 100%;
+                background: none;
+                border: none;
+                padding: 0;
+                margin: 0;
+                color: #f8fafc;
+                font-weight: 700;
+                font-size: inherit;
+                text-align: left;
+                cursor: pointer;
+                overflow-wrap: anywhere;
+                word-break: break-word;
+                text-decoration: underline;
+                text-decoration-color: rgba(148, 163, 184, 0.45);
+                text-underline-offset: 3px;
+                transition: color 0.15s ease, text-decoration-color 0.15s ease;
+            }
+
+            .goods-name-trigger:hover {
+                color: #93c5fd;
+                text-decoration-color: #93c5fd;
+            }
+
             .goods-thumb-img {
-                max-width: 88px;
-                max-height: 116px;
+                max-width: 84px;
+                max-height: 112px;
                 border-radius: 0.5rem;
                 object-fit: cover;
                 border: 1px solid #374151;
@@ -158,6 +245,167 @@ function injectGoodsStyles() {
             .goods-thumb-img:hover {
                 border-color: #60a5fa;
                 transform: scale(1.03);
+            }
+
+            /* Item Detail Popup Card Modal */
+            #goods-detail-backdrop {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background-color: rgba(2, 6, 23, 0.78);
+                backdrop-filter: blur(4px);
+                z-index: 100030;
+                justify-content: center;
+                align-items: center;
+                padding: 1rem;
+                box-sizing: border-box;
+                overflow-y: auto;
+            }
+
+            #goods-detail-backdrop.open {
+                display: flex;
+            }
+
+            #goods-detail-card {
+                position: relative;
+                width: min(640px, 96vw);
+                max-height: 90vh;
+                overflow-y: auto;
+                background-color: #0f172a;
+                color: #f8fafc;
+                border: 1px solid #334155;
+                border-radius: 0.75rem;
+                padding: 1.25rem;
+                box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+                box-sizing: border-box;
+            }
+
+            #goods-detail-close-btn {
+                position: sticky;
+                top: 0;
+                float: right;
+                background-color: #1e293b;
+                color: #e2e8f0;
+                border: 1px solid #475569;
+                border-radius: 0.375rem;
+                padding: 0.25rem 0.6rem;
+                font-size: 0.85rem;
+                font-weight: 700;
+                cursor: pointer;
+                z-index: 3;
+            }
+
+            #goods-detail-close-btn:hover {
+                background-color: #dc2626;
+                border-color: #ef4444;
+                color: #ffffff;
+            }
+
+            #goods-detail-hero {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                margin-bottom: 1rem;
+                padding-top: 0.25rem;
+            }
+
+            #goods-detail-img {
+                max-width: min(320px, 75vw);
+                max-height: 300px;
+                width: auto;
+                height: auto;
+                border-radius: 0.6rem;
+                object-fit: contain;
+                border: 1px solid #475569;
+                background-color: #020617;
+                cursor: zoom-in;
+                user-select: none;
+                -webkit-user-select: none;
+                -webkit-touch-callout: none;
+                transition: transform 0.15s ease, border-color 0.15s ease;
+            }
+
+            #goods-detail-img:hover {
+                border-color: #60a5fa;
+                transform: scale(1.02);
+            }
+
+            #goods-detail-title {
+                margin: 0 0 0.75rem 0;
+                font-size: 1.15rem;
+                font-weight: 800;
+                color: #ffffff;
+                line-height: 1.4;
+                text-align: center;
+            }
+
+            .goods-detail-meta-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                gap: 0.6rem;
+                margin-bottom: 0.85rem;
+                padding: 0.7rem;
+                background-color: #1e293b;
+                border: 1px solid #334155;
+                border-radius: 0.5rem;
+                font-size: 0.82rem;
+            }
+
+            .goods-detail-meta-label {
+                display: block;
+                font-size: 0.7rem;
+                font-weight: 700;
+                color: #94a3b8;
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+                margin-bottom: 0.2rem;
+            }
+
+            .goods-detail-section {
+                margin-bottom: 0.85rem;
+            }
+
+            .goods-detail-desc {
+                margin: 0;
+                padding: 0.65rem 0.75rem;
+                background-color: rgba(15, 23, 42, 0.7);
+                border: 1px solid #334155;
+                border-radius: 0.5rem;
+                font-size: 0.85rem;
+                line-height: 1.55;
+                color: #e2e8f0;
+                white-space: pre-line;
+            }
+
+            .goods-detail-tags {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.3rem;
+            }
+
+            .goods-detail-links {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.45rem;
+            }
+
+            .goods-detail-link-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.3rem;
+                padding: 0.4rem 0.7rem;
+                border-radius: 0.45rem;
+                background-color: #1d4ed8;
+                color: #ffffff;
+                border: 1px solid #3b82f6;
+                text-decoration: none;
+                font-size: 0.78rem;
+                font-weight: 700;
+                transition: background-color 0.15s ease;
+            }
+
+            .goods-detail-link-btn:hover {
+                background-color: #2563eb;
             }
 
             /* Image Zoom Lightbox (Click toggle & Long-hold momentary zoom) */
@@ -609,13 +857,33 @@ function injectGoodsStyles() {
                     font-size: 0.72rem !important;
                 }
 
+                #goods-table-scroll-wrap th:nth-child(1),
+                #goods-table-scroll-wrap td:nth-child(1) {
+                    width: 36%;
+                }
+
+                #goods-table-scroll-wrap th:nth-child(2),
+                #goods-table-scroll-wrap td:nth-child(2) {
+                    width: 64px;
+                }
+
+                #goods-table-scroll-wrap th:nth-child(3),
+                #goods-table-scroll-wrap td:nth-child(3) {
+                    width: 34%;
+                }
+
+                #goods-table-scroll-wrap th:nth-child(4),
+                #goods-table-scroll-wrap td:nth-child(4) {
+                    width: 82px;
+                }
+
                 #goods-app-root td, #goods-app-root th {
-                    padding: 0.35rem 0.3rem !important;
+                    padding: 0.35rem 0.25rem !important;
                 }
 
                 .goods-thumb-img {
-                    max-width: 56px !important;
-                    max-height: 72px !important;
+                    max-width: 52px !important;
+                    max-height: 68px !important;
                 }
             }
         `;
@@ -636,7 +904,193 @@ function injectGoodsStyles() {
         document.body.appendChild(overlay);
     }
 
+    setupDetailModal();
     setupImageZoomLightbox();
+}
+
+function getLocalizedDescription(item) {
+    if (!item || !item.description) return '';
+    if (typeof item.description === 'string') return item.description;
+    if (typeof item.description === 'object') {
+        return item.description[goodsActiveLanguage] || item.description.en || item.description.ja || item.description.zh || '';
+    }
+    return '';
+}
+
+function getNormalizedLinks(item) {
+    const rawLinks = [];
+    if (Array.isArray(item?.links)) {
+        item.links.forEach((entry, idx) => {
+            if (!entry) return;
+            if (typeof entry === 'string') {
+                rawLinks.push({
+                    url: entry,
+                    label: `${getI18n('link_fallback_label')} ${item.links.length > 1 ? idx + 1 : ''}`.trim()
+                });
+            } else if (typeof entry === 'object' && entry.url) {
+                const labelObj = entry.label;
+                const label = typeof labelObj === 'object'
+                    ? (labelObj[goodsActiveLanguage] || labelObj.en || getI18n('link_fallback_label'))
+                    : (labelObj || `${getI18n('link_fallback_label')} ${item.links.length > 1 ? idx + 1 : ''}`.trim());
+                rawLinks.push({ url: entry.url, label });
+            }
+        });
+    }
+    if (rawLinks.length === 0 && item?.originalUrl) {
+        rawLinks.push({
+            url: item.originalUrl,
+            label: getI18n('link_fallback_label')
+        });
+    }
+    return rawLinks;
+}
+
+function setupDetailModal() {
+    if (!document.getElementById("goods-detail-backdrop")) {
+        const backdrop = document.createElement("div");
+        backdrop.id = "goods-detail-backdrop";
+        backdrop.setAttribute("role", "dialog");
+        backdrop.setAttribute("aria-modal", "true");
+
+        backdrop.innerHTML = `
+            <div id="goods-detail-card">
+                <button id="goods-detail-close-btn" type="button">✕</button>
+                <div id="goods-detail-hero">
+                    <img id="goods-detail-img" alt="" draggable="false" />
+                </div>
+                <h2 id="goods-detail-title"></h2>
+                <div class="goods-detail-meta-grid">
+                    <div>
+                        <span id="goods-detail-date-label" class="goods-detail-meta-label"></span>
+                        <span id="goods-detail-date-val"></span>
+                    </div>
+                    <div>
+                        <span id="goods-detail-msrp-label" class="goods-detail-meta-label"></span>
+                        <span id="goods-detail-msrp-val"></span>
+                    </div>
+                </div>
+                <div id="goods-detail-desc-section" class="goods-detail-section">
+                    <span id="goods-detail-desc-label" class="goods-detail-meta-label"></span>
+                    <p id="goods-detail-desc-val" class="goods-detail-desc"></p>
+                </div>
+                <div id="goods-detail-tags-section" class="goods-detail-section">
+                    <span id="goods-detail-tags-label" class="goods-detail-meta-label"></span>
+                    <div id="goods-detail-tags-val" class="goods-detail-tags"></div>
+                </div>
+                <div id="goods-detail-links-section" class="goods-detail-section" style="margin-bottom:0;">
+                    <span id="goods-detail-links-label" class="goods-detail-meta-label"></span>
+                    <div id="goods-detail-links-val" class="goods-detail-links"></div>
+                </div>
+            </div>
+        `;
+
+        document.body.appendChild(backdrop);
+
+        backdrop.addEventListener("click", (e) => {
+            if (e.target === backdrop) {
+                closeGoodsDetailModal();
+            }
+        });
+
+        document.getElementById("goods-detail-close-btn")?.addEventListener("click", closeGoodsDetailModal);
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && imageZoomMode === 'none') {
+                closeGoodsDetailModal();
+            }
+        });
+    }
+}
+
+function openGoodsDetailModal(item) {
+    if (!item) return;
+    setupDetailModal();
+
+    const d = goodsDict[goodsActiveLanguage] || goodsDict.en;
+    const backdrop = document.getElementById("goods-detail-backdrop");
+    const imgEl = document.getElementById("goods-detail-img");
+    const titleEl = document.getElementById("goods-detail-title");
+    const dateLabelEl = document.getElementById("goods-detail-date-label");
+    const dateValEl = document.getElementById("goods-detail-date-val");
+    const msrpLabelEl = document.getElementById("goods-detail-msrp-label");
+    const msrpValEl = document.getElementById("goods-detail-msrp-val");
+    const descSection = document.getElementById("goods-detail-desc-section");
+    const descLabelEl = document.getElementById("goods-detail-desc-label");
+    const descValEl = document.getElementById("goods-detail-desc-val");
+    const tagsLabelEl = document.getElementById("goods-detail-tags-label");
+    const tagsValEl = document.getElementById("goods-detail-tags-val");
+    const linksLabelEl = document.getElementById("goods-detail-links-label");
+    const linksValEl = document.getElementById("goods-detail-links-val");
+    const closeBtn = document.getElementById("goods-detail-close-btn");
+
+    const itemName = getLocalizedName(item);
+    const imgSrc = item.pictureUrl || '';
+
+    if (closeBtn) {
+        closeBtn.title = getI18n('close_modal');
+        closeBtn.setAttribute("aria-label", getI18n('close_modal'));
+    }
+
+    if (imgEl) {
+        imgEl.src = imgSrc;
+        imgEl.alt = itemName;
+        imgEl.style.display = imgSrc ? "block" : "none";
+        attachZoomHandlersToThumbnail(imgEl, imgSrc, itemName);
+    }
+
+    if (titleEl) titleEl.textContent = itemName;
+    if (dateLabelEl) dateLabelEl.textContent = d.header_date;
+    if (dateValEl) dateValEl.textContent = item.releaseDate || 'TBD';
+
+    if (msrpLabelEl) msrpLabelEl.textContent = getI18n('msrp_label');
+    if (msrpValEl) {
+        msrpValEl.textContent = formatMsrpValue(item.msrp);
+    }
+
+    const descText = getLocalizedDescription(item);
+    if (descLabelEl) descLabelEl.textContent = getI18n('description_label');
+    if (descValEl) descValEl.textContent = descText || getI18n('not_available');
+    if (descSection) descSection.style.display = "block";
+
+    if (tagsLabelEl) tagsLabelEl.textContent = d.header_tags;
+    if (tagsValEl) {
+        tagsValEl.innerHTML = (item.tags || []).map(t => {
+            const conf = getTagConfig(t);
+            return `<span style="background:${conf.bg}; color:${conf.text}; padding: 0.2rem 0.48rem; border-radius: 0.25rem; font-size: 0.72rem; font-weight: 700; white-space: nowrap;">${getLocalizedTag(t)}</span>`;
+        }).join("");
+    }
+
+    const links = getNormalizedLinks(item);
+    if (linksLabelEl) linksLabelEl.textContent = getI18n('links_label');
+    if (linksValEl) {
+        linksValEl.innerHTML = "";
+        if (links.length === 0) {
+            const naSpan = document.createElement("span");
+            naSpan.style.color = "#94a3b8";
+            naSpan.style.fontSize = "0.82rem";
+            naSpan.textContent = getI18n('not_available');
+            linksValEl.appendChild(naSpan);
+        } else {
+            links.forEach(lk => {
+                const a = document.createElement("a");
+                a.href = lk.url;
+                a.target = "_blank";
+                a.rel = "noopener noreferrer";
+                a.className = "goods-detail-link-btn";
+                a.textContent = `${lk.label} ↗`;
+                linksValEl.appendChild(a);
+            });
+        }
+    }
+
+    if (backdrop) {
+        backdrop.classList.add("open");
+    }
+}
+
+function closeGoodsDetailModal() {
+    const backdrop = document.getElementById("goods-detail-backdrop");
+    if (backdrop) backdrop.classList.remove("open");
 }
 
 function setupImageZoomLightbox() {
@@ -713,7 +1167,14 @@ function closeImageZoom() {
 
 function attachZoomHandlersToThumbnail(imgEl, src, alt) {
     if (!imgEl || !src) return;
-
+    if (imgEl.dataset.zoomBound === "true") {
+        imgEl.dataset.zoomSrc = src;
+        imgEl.dataset.zoomAlt = alt || "";
+        return;
+    }
+    imgEl.dataset.zoomBound = "true";
+    imgEl.dataset.zoomSrc = src;
+    imgEl.dataset.zoomAlt = alt || "";
     imgEl.draggable = false;
 
     imgEl.addEventListener("contextmenu", (e) => {
@@ -723,13 +1184,17 @@ function attachZoomHandlersToThumbnail(imgEl, src, alt) {
     imgEl.addEventListener("pointerdown", (e) => {
         if (e.button !== 0 && e.pointerType === "mouse") return;
         e.preventDefault();
+        e.stopPropagation();
         clearImageHoldTimer();
         imagePointerDownPos = { x: e.clientX, y: e.clientY };
+
+        const currentSrc = imgEl.dataset.zoomSrc || src;
+        const currentAlt = imgEl.dataset.zoomAlt || alt;
 
         imageHoldTimer = setTimeout(() => {
             imageHoldTimer = null;
             if (imageZoomMode === 'none') {
-                openImageZoom(src, alt, 'holding');
+                openImageZoom(currentSrc, currentAlt, 'holding');
             }
         }, IMAGE_LONG_HOLD_MS);
     });
@@ -745,20 +1210,24 @@ function attachZoomHandlersToThumbnail(imgEl, src, alt) {
 
     imgEl.addEventListener("pointerup", (e) => {
         if (e.button !== 0 && e.pointerType === "mouse") return;
+        e.stopPropagation();
         const wasHolding = imageZoomMode === 'holding';
         const hadPendingHoldTimer = imageHoldTimer !== null;
         clearImageHoldTimer();
 
         if (wasHolding) {
             closeImageZoom();
+            imagePointerDownPos = null;
             return;
         }
 
         if (hadPendingHoldTimer) {
+            const currentSrc = imgEl.dataset.zoomSrc || src;
+            const currentAlt = imgEl.dataset.zoomAlt || alt;
             if (imageZoomMode === 'toggled') {
                 closeImageZoom();
             } else {
-                openImageZoom(src, alt, 'toggled');
+                openImageZoom(currentSrc, currentAlt, 'toggled');
             }
         }
         imagePointerDownPos = null;
@@ -979,7 +1448,6 @@ function setupFloatingSideFilter() {
         const shell = document.createElement("div");
         shell.id = "goods-side-drawer-shell";
 
-        // Collapse button positioned on the left-middle side of the sidebar itself
         const collapseBtn = document.createElement("button");
         collapseBtn.id = "goods-side-collapse-btn";
         collapseBtn.type = "button";
@@ -1177,6 +1645,7 @@ function setupStickyFilterDropdown() {
     const tableEl = root.querySelector("table") || document.getElementById("goods-table-body")?.closest("table");
     if (tableEl) {
         ensureTableScrollWrapper(tableEl);
+        pruneExtraTableHeaders();
     }
 
     setupFloatingSideFilter();
@@ -1191,10 +1660,8 @@ function setupStickyFilterDropdown() {
     const stickyBar = document.createElement("div");
     stickyBar.id = "goods-sticky-filter-bar";
 
-    // 1. Search Bar ABOVE the filter section
     stickyBar.appendChild(buildSearchRow("main"));
 
-    // 2. Top row: Dropdown toggle + Reset All
     const topBar = document.createElement("div");
     topBar.id = "goods-filter-topbar";
 
@@ -1214,10 +1681,8 @@ function setupStickyFilterDropdown() {
     topBar.appendChild(resetAllBtn);
     stickyBar.appendChild(topBar);
 
-    // 3. Date range + Sort selector right below dropdown & reset all
     stickyBar.appendChild(buildDateSortBlock("main"));
 
-    // 4. Collapsible tag filter section
     const dropdownBody = document.createElement("div");
     dropdownBody.id = "goods-filter-dropdown-body";
     dropdownBody.className = isFilterDropdownOpen ? "" : "hidden-dropdown";
@@ -1415,6 +1880,8 @@ function startGoodsEngine() {
 }
 
 function updateUI() {
+    pruneExtraTableHeaders();
+
     const d = goodsDict[goodsActiveLanguage];
     const setText = (id, text) => {
         const el = document.getElementById(id);
@@ -1443,7 +1910,9 @@ function updateUI() {
     setText('th-pic', d.header_pic);
     setText('th-tags', d.header_tags);
     setHtml('th-date', `${d.header_date} ▼`);
-    setText('th-src', d.header_src);
+
+    const thSrc = document.getElementById('th-src');
+    if (thSrc) thSrc.remove();
 
     updateSearchDateSortLabels();
     updateFilterHeaderButtons();
@@ -1596,13 +2065,25 @@ function getLocalizedName(item) {
 }
 
 function getLocalizedTag(tag) {
-    return goodsDict[goodsActiveLanguage].tags?.[tag.toLowerCase()] || tag;
+    const key = String(tag).toLowerCase();
+    return goodsDict[goodsActiveLanguage].tags?.[key] || goodsDict.en.tags?.[key] || tag;
 }
 
 function getItemSearchHaystack(item) {
     const parts = [];
     if (item.name && typeof item.name === 'object') {
         Object.values(item.name).forEach(v => { if (v) parts.push(String(v)); });
+    }
+    if (item.description && typeof item.description === 'object') {
+        Object.values(item.description).forEach(v => { if (v) parts.push(String(v)); });
+    } else if (typeof item.description === 'string') {
+        parts.push(item.description);
+    }
+    if (item.msrp !== undefined && item.msrp !== null && String(item.msrp).trim() !== '') {
+        parts.push(String(item.msrp));
+        ['en', 'ja', 'zh'].forEach(lang => {
+            parts.push(formatMsrpValue(item.msrp, lang));
+        });
     }
     (item.tags || []).forEach(t => {
         parts.push(String(t));
@@ -1736,7 +2217,6 @@ function sortFilteredGoods(list) {
             return ta - tb;
         });
     } else {
-        // Default: 'date_desc' (new to old)
         copy.sort((a, b) => {
             const ta = parseReleaseDate(a.releaseDate);
             const tb = parseReleaseDate(b.releaseDate);
@@ -1750,6 +2230,7 @@ function sortFilteredGoods(list) {
 }
 
 function renderGoodsTable() {
+    pruneExtraTableHeaders();
     const tbody = document.getElementById("goods-table-body");
     if (!tbody) return;
     tbody.innerHTML = "";
@@ -1790,14 +2271,19 @@ function renderGoodsTable() {
         tr.style.borderBottom = "1px solid #374151";
 
         const itemName = getLocalizedName(item);
-        const tagsHtml = (item.tags || []).map(t => `<span style="background:${getTagConfig(t).bg}; color:${getTagConfig(t).text}; padding: 0.15rem 0.4rem; border-radius: 0.25rem; font-size: 0.7rem; font-weight: 700; white-space: nowrap;">${getLocalizedTag(t)}</span>`).join("");
+        const tagsHtml = (item.tags || []).map(t => `<span style="background:${getTagConfig(t).bg}; color:${getTagConfig(t).text}; padding: 0.15rem 0.38rem; border-radius: 0.25rem; font-size: 0.7rem; font-weight: 700; white-space: nowrap;">${getLocalizedTag(t)}</span>`).join("");
 
         const tdName = document.createElement("td");
-        tdName.style.cssText = "padding: 0.65rem 0.55rem; font-weight: 700; color: white;";
-        tdName.textContent = itemName;
+        tdName.style.cssText = "padding: 0.65rem 0.6rem 0.65rem 0.55rem; font-weight: 700; color: white; vertical-align: middle;";
+        const nameBtn = document.createElement("button");
+        nameBtn.type = "button";
+        nameBtn.className = "goods-name-trigger";
+        nameBtn.textContent = itemName;
+        nameBtn.addEventListener("click", () => openGoodsDetailModal(item));
+        tdName.appendChild(nameBtn);
 
         const tdPic = document.createElement("td");
-        tdPic.style.cssText = "padding: 0.5rem 0.4rem; text-align: center; vertical-align: middle;";
+        tdPic.style.cssText = "padding: 0.5rem 0.35rem; text-align: center; vertical-align: middle;";
         const imgEl = document.createElement("img");
         imgEl.src = item.pictureUrl || '';
         imgEl.alt = itemName;
@@ -1806,31 +2292,20 @@ function renderGoodsTable() {
         tdPic.appendChild(imgEl);
 
         const tdTags = document.createElement("td");
-        tdTags.style.cssText = "padding: 0.65rem 0.55rem;";
+        tdTags.style.cssText = "padding: 0.65rem 0.5rem; vertical-align: middle;";
         const tagsWrap = document.createElement("div");
         tagsWrap.style.cssText = "display: flex; flex-wrap: wrap; gap: 0.25rem;";
         tagsWrap.innerHTML = tagsHtml;
         tdTags.appendChild(tagsWrap);
 
         const tdDate = document.createElement("td");
-        tdDate.style.cssText = "padding: 0.65rem 0.5rem; font-size: 0.82rem; color: #9ca3af; white-space: nowrap;";
+        tdDate.style.cssText = "padding: 0.65rem 0.5rem; font-size: 0.82rem; color: #9ca3af; white-space: nowrap; vertical-align: middle;";
         tdDate.textContent = item.releaseDate || 'TBD';
-
-        const tdSrc = document.createElement("td");
-        tdSrc.style.cssText = "padding: 0.65rem 0.45rem; text-align: center; vertical-align: middle; white-space: nowrap;";
-        const linkEl = document.createElement("a");
-        linkEl.href = item.originalUrl || '#';
-        linkEl.target = "_blank";
-        linkEl.rel = "noopener noreferrer";
-        linkEl.style.cssText = "display: inline-flex; flex-direction: column; align-items: center; justify-content: center; padding: 0.35rem 0.5rem; border-radius: 0.5rem; background: #030712; color: #d1d5db; border: 1px solid #374151; text-decoration: none; font-size: 0.7rem; font-weight: 700; line-height: 1.2; white-space: nowrap;";
-        linkEl.innerHTML = `<span>${goodsDict[goodsActiveLanguage].link}↗</span>`;
-        tdSrc.appendChild(linkEl);
 
         tr.appendChild(tdName);
         tr.appendChild(tdPic);
         tr.appendChild(tdTags);
         tr.appendChild(tdDate);
-        tr.appendChild(tdSrc);
         tbody.appendChild(tr);
     });
 
