@@ -1,14 +1,101 @@
+function getSubgroupEntries() {
+    const rawSubgroups = (typeof TAG_SUBGROUPS === 'object' && TAG_SUBGROUPS) ? TAG_SUBGROUPS : {};
+    const entries = Object.entries(rawSubgroups).map(([key, cfg]) => ({
+        key,
+        category: cfg?.category || 'item',
+        defaultOpen: Boolean(cfg?.defaultOpen),
+        color: cfg?.color || null,
+        icon: cfg?.icon || '',
+        tags: Array.isArray(cfg?.tags) ? [...cfg.tags] : []
+    }));
+
+    const assignedTags = new Set();
+    entries.forEach(entry => {
+        entry.tags.forEach(t => assignedTags.add(String(t).trim().toLowerCase()));
+    });
+
+    const unassigned = (typeof ALL_TAGS !== 'undefined' ? ALL_TAGS : [])
+        .filter(t => !assignedTags.has(String(t).trim().toLowerCase()));
+
+    let otherEntry = entries.find(e => e.key === 'other');
+    if (!otherEntry) {
+        otherEntry = {
+            key: 'other',
+            category: 'item',
+            defaultOpen: false,
+            color: { bg: '#64748b', text: '#ffffff' },
+            icon: '📦',
+            tags: []
+        };
+        entries.push(otherEntry);
+    }
+    if (!otherEntry.color) {
+        otherEntry.color = { bg: '#64748b', text: '#ffffff' };
+    }
+    unassigned.forEach(t => {
+        if (!otherEntry.tags.includes(t)) {
+            otherEntry.tags.push(t);
+        }
+    });
+
+    return entries;
+}
+
+function getSubgroupForTag(tag) {
+    const t = String(tag).trim().toLowerCase();
+    const entries = getSubgroupEntries();
+    for (const entry of entries) {
+        if (entry.key === 'other') continue;
+        if (entry.tags.some(item => String(item).trim().toLowerCase() === t)) {
+            return entry;
+        }
+    }
+    return entries.find(e => e.key === 'other') || null;
+}
+
+function getTagIcon(tag) {
+    const t = String(tag).trim().toLowerCase();
+    if (typeof TAG_ICONS === 'object' && TAG_ICONS && TAG_ICONS[t]) {
+        return TAG_ICONS[t];
+    }
+    const sub = getSubgroupForTag(t);
+    if (sub && sub.icon) return sub.icon;
+    const conf = getTagConfig(t);
+    if (conf.group === 'character') return '🌟';
+    if (conf.group === 'event' || PARENT_TAG_GROUPS.includes(conf.group)) return '✨';
+    return '🏷️';
+}
+
+function formatTagWithIcon(tag) {
+    const label = getLocalizedTag(tag);
+    const icon = getTagIcon(tag);
+    return icon ? `${label} ${icon}` : label;
+}
+
 function getTagConfig(tag) {
     const t = String(tag).trim().toLowerCase();
+    const sub = getSubgroupForTag(t);
 
     for (const rule of TAG_PATTERN_RULES) {
         if (rule.pattern.test(t) || t === rule.parent) {
-            return { ...TAG_COLORS[rule.configKey] };
+            const base = { ...TAG_COLORS[rule.configKey] };
+            if (sub && sub.key !== 'other' && sub.color) {
+                return { ...base, bg: sub.color.bg, text: sub.color.text };
+            }
+            return base;
         }
     }
 
     if (TAG_DEFINITIONS[t]) {
-        return { ...TAG_DEFINITIONS[t] };
+        const def = { ...TAG_DEFINITIONS[t] };
+        if (sub && sub.key === 'other' && sub.color) {
+            return { ...def, bg: sub.color.bg, text: sub.color.text };
+        }
+        return def;
+    }
+
+    if (sub && sub.color) {
+        return { bg: sub.color.bg, text: sub.color.text, group: sub.category || 'item' };
     }
 
     return { ...TAG_COLORS.item };
@@ -16,8 +103,9 @@ function getTagConfig(tag) {
 
 let goodsInventory = [];
 let goodsActiveLanguage = localStorage.getItem('soratomo_lang') || 'en';
+let collapsedSubgroups = new Set();
+let hasInitializedSubgroupDefaults = false;
 
-//search
 let whitelistTags = new Set();
 let blacklistTags = new Set();
 let goodsListTarget = 'whitelist';
@@ -32,7 +120,13 @@ let goodsDateFrom = '';
 let goodsDateTo = '';
 let goodsSortOrder = 'date_desc';
 
-//image
+let reverseSearchActive = false;
+let reverseSearchSourceLabel = '';
+let reverseSearchTargetFeature = null;
+let reverseSearchScoresByItem = new WeakMap();
+let reverseSearchMinScore = 0.20;
+let currentDetailModalItem = null;
+
 const GOODS_NOT_AVAILABLE_IMAGE = '/assets/goods_images/not_available.png';
 let imageZoomMode = 'none';
 let imageHoldTimer = null;
@@ -40,6 +134,8 @@ let imagePointerDownPos = null;
 const IMAGE_LONG_HOLD_MS = 350;
 
 const FALLBACK_I18N = {
+    other_subgroup: 'Other',
+    subgroups: {},
     search_placeholder: 'Search name, tag, date... (use !term to exclude)',
     case_sensitive: 'Case Sensitive',
     date_from: 'From',
@@ -60,8 +156,52 @@ const FALLBACK_I18N = {
     links_label: 'Links',
     link_fallback_label: 'Official Link',
     close_modal: 'Close',
-    not_available: '—'
+    not_available: '—',
+    rev_search_btn: '🖼️ Reverse Image Search',
+    rev_url_placeholder: 'Paste image URL...',
+    rev_match_url_btn: 'Match URL',
+    rev_clear_btn: '✕ Clear',
+    rev_indexing: 'Indexing images for "{label}"...',
+    rev_matched: 'Matched: {label} (≥{pct}%)',
+    rev_err_file: 'Could not read image features from the uploaded file.',
+    rev_err_url: 'Could not load or analyze that image URL (check the URL or CORS permissions).',
+    rev_err_item: "Could not analyze this item's image.",
+    rev_default_label: 'Image',
+    rev_default_file_label: 'Uploaded Image',
+    similar_label: 'Visually Similar Merch',
+    similar_filter_btn: 'Filter Table by Image',
+    similar_loading: 'Scanning images...',
+    similar_empty: 'No visually similar items found.'
 };
+
+function getSubgroupLabel(subgroupKey, lang = goodsActiveLanguage) {
+    if (subgroupKey === 'other') return getI18n('other_subgroup', lang);
+    const dict = (typeof goodsDict !== 'undefined' && goodsDict[lang]?.subgroups) || {};
+    if (dict[subgroupKey] !== undefined) return dict[subgroupKey];
+    const enDict = (typeof goodsDict !== 'undefined' && goodsDict.en?.subgroups) || {};
+    if (enDict[subgroupKey] !== undefined) return enDict[subgroupKey];
+    return subgroupKey.replace(/_/g, ' ');
+}
+
+function ensureSubgroupDefaultsInitialized() {
+    if (hasInitializedSubgroupDefaults) return;
+    hasInitializedSubgroupDefaults = true;
+    getSubgroupEntries().forEach(entry => {
+        if (!entry.defaultOpen) {
+            collapsedSubgroups.add(entry.key);
+        }
+    });
+}
+
+function toggleSubgroupCollapse(subgroupKey) {
+    ensureSubgroupDefaultsInitialized();
+    if (collapsedSubgroups.has(subgroupKey)) {
+        collapsedSubgroups.delete(subgroupKey);
+    } else {
+        collapsedSubgroups.add(subgroupKey);
+    }
+    renderTagSearchBox();
+}
 
 function getI18n(key, lang = goodsActiveLanguage) {
     const dict = (typeof goodsDict !== 'undefined' && goodsDict[lang]) || {};
@@ -69,6 +209,14 @@ function getI18n(key, lang = goodsActiveLanguage) {
     const enDict = (typeof goodsDict !== 'undefined' && goodsDict.en) || {};
     if (enDict[key] !== undefined) return enDict[key];
     return FALLBACK_I18N[key] || key;
+}
+
+function formatI18n(key, vars = {}, lang = goodsActiveLanguage) {
+    let str = getI18n(key, lang);
+    Object.entries(vars).forEach(([k, v]) => {
+        str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v));
+    });
+    return str;
 }
 
 function formatMsrpValue(msrp, lang = goodsActiveLanguage) {
@@ -101,6 +249,511 @@ function applyImageFallback(imgEl, src, alt = '') {
     imgEl.src = resolvedSrc;
 }
 
+const VISUAL_SIMILARITY_CONFIG = {
+    hashSize: 8,          // 8x8 = 64-bit average hash
+    histBinsPerCh: 4,     // 4x4x4 = 64-bin RGB histogram
+    hashWeight: 0.65,
+    histWeight: 0.35,
+    topK: 6,
+    minSimilarity: 0.25,
+    maxConcurrentLoads: 6,
+    loadTimeoutMs: 4500
+};
+
+const visualFeatureCache = new Map(); // resolvedUrl -> { hashHi, hashLo, hist } | null
+let visualIndexPromise = null;
+
+function resolveVisualAssetUrl(pictureUrl) {
+    if (!pictureUrl || typeof pictureUrl !== "string") return null;
+    const trimmed = pictureUrl.trim();
+    if (!trimmed || trimmed === GOODS_NOT_AVAILABLE_IMAGE) return null;
+    if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("/") || trimmed.startsWith("blob:") || trimmed.startsWith("data:")) {
+        return trimmed;
+    }
+    return "/" + trimmed.replace(/^\.?\//, "");
+}
+
+function computeVisualFeaturesFromImage(img) {
+    const N = VISUAL_SIMILARITY_CONFIG.hashSize;
+    const bins = VISUAL_SIMILARITY_CONFIG.histBinsPerCh;
+    const canvas = document.createElement("canvas");
+    canvas.width = N;
+    canvas.height = N;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return null;
+
+    ctx.drawImage(img, 0, 0, N, N);
+    const { data } = ctx.getImageData(0, 0, N, N);
+
+    const gray = new Float32Array(N * N);
+    const hist = new Float32Array(bins * bins * bins);
+    let sumGray = 0;
+
+    for (let i = 0, p = 0; i < N * N; i++, p += 4) {
+        const r = data[p];
+        const g = data[p + 1];
+        const b = data[p + 2];
+        const alpha = data[p + 3] / 255;
+
+        const cr = r * alpha + 15 * (1 - alpha);
+        const cg = g * alpha + 23 * (1 - alpha);
+        const cb = b * alpha + 42 * (1 - alpha);
+
+        const lum = 0.299 * cr + 0.587 * cg + 0.114 * cb;
+        gray[i] = lum;
+        sumGray += lum;
+
+        const bi = Math.min(bins - 1, Math.floor((cr / 256) * bins));
+        const gi = Math.min(bins - 1, Math.floor((cg / 256) * bins));
+        const ri = Math.min(bins - 1, Math.floor((cb / 256) * bins));
+        hist[(ri * bins + gi) * bins + bi] += 1;
+    }
+
+    const meanGray = sumGray / (N * N);
+    let hashHi = 0;
+    let hashLo = 0;
+
+    for (let i = 0; i < 64; i++) {
+        const bit = gray[i] >= meanGray ? 1 : 0;
+        if (i < 32) {
+            if (bit) hashHi = (hashHi | (1 << (31 - i))) >>> 0;
+        } else {
+            if (bit) hashLo = (hashLo | (1 << (63 - i))) >>> 0;
+        }
+    }
+
+    const totalPixels = N * N || 1;
+    for (let k = 0; k < hist.length; k++) {
+        hist[k] /= totalPixels;
+    }
+
+    return { hashHi, hashLo, hist };
+}
+
+function hammingDistance64(a, b) {
+    let xorHi = (a.hashHi ^ b.hashHi) >>> 0;
+    let xorLo = (a.hashLo ^ b.hashLo) >>> 0;
+    let dist = 0;
+    while (xorHi) {
+        dist += xorHi & 1;
+        xorHi >>>= 1;
+    }
+    while (xorLo) {
+        dist += xorLo & 1;
+        xorLo >>>= 1;
+    }
+    return dist;
+}
+
+function histogramIntersection(h1, h2) {
+    let sum = 0;
+    for (let i = 0; i < h1.length; i++) {
+        sum += Math.min(h1[i], h2[i]);
+    }
+    return sum;
+}
+
+function computeVisualSimilarity(featA, featB) {
+    if (!featA || !featB) return 0;
+    const dist = hammingDistance64(featA, featB);
+    const hashSim = 1 - dist / 64;
+    const histSim = histogramIntersection(featA.hist, featB.hist);
+    return VISUAL_SIMILARITY_CONFIG.hashWeight * hashSim + VISUAL_SIMILARITY_CONFIG.histWeight * histSim;
+}
+
+function extractVisualFeatureForUrl(pictureUrl) {
+    const resolved = resolveVisualAssetUrl(pictureUrl);
+    if (!resolved) return Promise.resolve(null);
+
+    const shouldCache = !resolved.startsWith("blob:");
+    if (shouldCache && visualFeatureCache.has(resolved)) {
+        return Promise.resolve(visualFeatureCache.get(resolved));
+    }
+
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.decoding = "async";
+
+        let done = false;
+        const finish = (features) => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            if (shouldCache) {
+                visualFeatureCache.set(resolved, features);
+            }
+            resolve(features);
+        };
+
+        const timer = setTimeout(() => finish(null), VISUAL_SIMILARITY_CONFIG.loadTimeoutMs);
+
+        img.onload = () => {
+            try {
+                finish(computeVisualFeaturesFromImage(img));
+            } catch (_) {
+                finish(null);
+            }
+        };
+
+        img.onerror = () => finish(null);
+        img.src = resolved;
+    });
+}
+
+async function buildVisualSimilarityIndex(items = goodsInventory) {
+    if (!Array.isArray(items) || items.length === 0) return;
+    if (visualIndexPromise) return visualIndexPromise;
+
+    const urls = Array.from(new Set(
+        items
+            .map(item => resolveVisualAssetUrl(item?.pictureUrl))
+            .filter(url => url && !visualFeatureCache.has(url))
+    ));
+
+    if (urls.length === 0) return;
+
+    visualIndexPromise = (async () => {
+        const concurrency = VISUAL_SIMILARITY_CONFIG.maxConcurrentLoads;
+        let index = 0;
+
+        async function worker() {
+            while (index < urls.length) {
+                const currentIdx = index++;
+                await extractVisualFeatureForUrl(urls[currentIdx]);
+            }
+        }
+
+        const workers = Array.from({ length: Math.min(concurrency, urls.length) }, worker);
+        await Promise.all(workers);
+    })().finally(() => {
+        visualIndexPromise = null;
+    });
+
+    return visualIndexPromise;
+}
+
+async function findVisuallySimilarGoods(targetItem, options = {}) {
+    if (!targetItem || !Array.isArray(goodsInventory) || goodsInventory.length === 0) {
+        return [];
+    }
+
+    const topK = options.topK ?? VISUAL_SIMILARITY_CONFIG.topK;
+    const minSimilarity = options.minSimilarity ?? VISUAL_SIMILARITY_CONFIG.minSimilarity;
+    const excludeIdenticalImage = options.excludeIdenticalImage ?? false;
+
+    const targetUrl = resolveVisualAssetUrl(targetItem.pictureUrl);
+    if (!targetUrl) return [];
+
+    const targetFeat = await extractVisualFeatureForUrl(targetUrl);
+    if (!targetFeat) return [];
+
+    await buildVisualSimilarityIndex(goodsInventory);
+
+    const matches = [];
+    for (const candidate of goodsInventory) {
+        if (candidate === targetItem) continue;
+        const candUrl = resolveVisualAssetUrl(candidate?.pictureUrl);
+        if (!candUrl) continue;
+        if (excludeIdenticalImage && candUrl === targetUrl) continue;
+
+        const candFeat = visualFeatureCache.get(candUrl);
+        if (!candFeat) continue;
+
+        const score = computeVisualSimilarity(targetFeat, candFeat);
+        if (score >= minSimilarity) {
+            matches.push({ item: candidate, score });
+        }
+    }
+
+    matches.sort((a, b) => b.score - a.score);
+    return matches.slice(0, topK);
+}
+
+function recomputeReverseSearchScores() {
+    reverseSearchScoresByItem = new WeakMap();
+    if (!reverseSearchActive || !reverseSearchTargetFeature) return;
+
+    for (const item of goodsInventory) {
+        const resolved = resolveVisualAssetUrl(item?.pictureUrl);
+        if (!resolved) continue;
+        const candFeat = visualFeatureCache.get(resolved);
+        if (!candFeat) continue;
+        const score = computeVisualSimilarity(reverseSearchTargetFeature, candFeat);
+        reverseSearchScoresByItem.set(item, score);
+    }
+}
+
+async function activateReverseImageSearchWithFeature(feat, label) {
+    if (!feat) return;
+    reverseSearchTargetFeature = feat;
+    reverseSearchSourceLabel = label || '';
+    reverseSearchActive = true;
+    updateReverseSearchUI();
+    renderGoodsTable();
+
+    await buildVisualSimilarityIndex(goodsInventory);
+    recomputeReverseSearchScores();
+    updateReverseSearchUI();
+    renderGoodsTable();
+}
+
+async function runReverseImageSearchFromFile(file) {
+    if (!file) return;
+    const objectUrl = URL.createObjectURL(file);
+    try {
+        const feat = await extractVisualFeatureForUrl(objectUrl);
+        if (!feat) {
+            alert(getI18n('rev_err_file'));
+            return;
+        }
+        await activateReverseImageSearchWithFeature(feat, file.name || getI18n('rev_default_file_label'));
+    } finally {
+        URL.revokeObjectURL(objectUrl);
+    }
+}
+
+async function runReverseImageSearchFromUrl(url) {
+    const trimmed = (url || "").trim();
+    if (!trimmed) return;
+    const feat = await extractVisualFeatureForUrl(trimmed);
+    if (!feat) {
+        alert(getI18n('rev_err_url'));
+        return;
+    }
+    await activateReverseImageSearchWithFeature(feat, trimmed);
+}
+
+async function runReverseImageSearchFromItem(item) {
+    if (!item) return;
+    const feat = await extractVisualFeatureForUrl(item.pictureUrl);
+    if (!feat) {
+        alert(getI18n('rev_err_item'));
+        return;
+    }
+    closeGoodsDetailModal();
+    await activateReverseImageSearchWithFeature(feat, getLocalizedName(item));
+}
+
+function clearReverseImageSearch() {
+    reverseSearchActive = false;
+    reverseSearchSourceLabel = "";
+    reverseSearchTargetFeature = null;
+    reverseSearchScoresByItem = new WeakMap();
+    updateReverseSearchUI();
+    renderGoodsTable();
+}
+
+function buildReverseSearchBlock(prefix) {
+    const box = document.createElement("div");
+    box.className = "goods-reverse-search-box";
+    box.style.cssText = `
+        display:flex;flex-wrap:wrap;align-items:center;gap:0.4rem;
+        margin-top:0.45rem;padding-top:0.45rem;border-top:1px dashed #334155;
+        font-size:0.75rem;color:#e2e8f0;
+    `;
+
+    const fileInput = document.createElement("input");
+    fileInput.id = `${prefix}-rev-file`;
+    fileInput.type = "file";
+    fileInput.accept = "image/*";
+    fileInput.style.display = "none";
+    fileInput.addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) runReverseImageSearchFromFile(f);
+        e.target.value = "";
+    });
+
+    const uploadBtn = document.createElement("button");
+    uploadBtn.type = "button";
+    uploadBtn.className = "goods-action-btn goods-rev-upload-btn";
+    uploadBtn.style.cssText = "background:#1e3a8a;color:#ffffff;border-color:#3b82f6;";
+    uploadBtn.textContent = getI18n('rev_search_btn');
+    uploadBtn.onclick = () => fileInput.click();
+
+    const urlInput = document.createElement("input");
+    urlInput.id = `${prefix}-rev-url`;
+    urlInput.type = "url";
+    urlInput.placeholder = getI18n('rev_url_placeholder');
+    urlInput.className = "goods-search-input goods-rev-url-input";
+    urlInput.style.cssText = "flex:1 1 160px;min-width:130px;padding:0.25rem 0.5rem;font-size:0.74rem;";
+    urlInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            runReverseImageSearchFromUrl(urlInput.value);
+        }
+    });
+
+    const urlBtn = document.createElement("button");
+    urlBtn.type = "button";
+    urlBtn.className = "goods-action-btn goods-rev-url-btn";
+    urlBtn.style.cssText = "background:#1e293b;color:#f8fafc;";
+    urlBtn.textContent = getI18n('rev_match_url_btn');
+    urlBtn.onclick = () => runReverseImageSearchFromUrl(urlInput.value);
+
+    const thresholdWrap = document.createElement("label");
+    thresholdWrap.style.cssText = "display:inline-flex;align-items:center;gap:0.25rem;color:#cbd5e1;font-size:0.72rem;white-space:nowrap;";
+
+    const thresholdInput = document.createElement("input");
+    thresholdInput.type = "range";
+    thresholdInput.min = "0.05";
+    thresholdInput.max = "0.90";
+    thresholdInput.step = "0.05";
+    thresholdInput.value = String(reverseSearchMinScore);
+    thresholdInput.className = "goods-rev-threshold";
+    thresholdInput.style.cssText = "width:70px;cursor:pointer;";
+
+    const thresholdVal = document.createElement("span");
+    thresholdVal.className = "goods-rev-threshold-val";
+    thresholdVal.textContent = `≥${Math.round(reverseSearchMinScore * 100)}%`;
+
+    thresholdInput.addEventListener("input", (e) => {
+        reverseSearchMinScore = parseFloat(e.target.value) || 0.20;
+        document.querySelectorAll(".goods-rev-threshold").forEach(el => {
+            el.value = String(reverseSearchMinScore);
+        });
+        document.querySelectorAll(".goods-rev-threshold-val").forEach(el => {
+            el.textContent = `≥${Math.round(reverseSearchMinScore * 100)}%`;
+        });
+        updateReverseSearchUI();
+        if (reverseSearchActive) {
+            renderGoodsTable();
+        }
+    });
+
+    thresholdWrap.appendChild(thresholdInput);
+    thresholdWrap.appendChild(thresholdVal);
+
+    const statusSpan = document.createElement("span");
+    statusSpan.className = "goods-rev-status";
+    statusSpan.style.cssText = "color:#93c5fd;font-weight:700;font-size:0.72rem;";
+
+    const clearBtn = document.createElement("button");
+    clearBtn.type = "button";
+    clearBtn.className = "goods-action-btn goods-rev-clear";
+    clearBtn.style.cssText = "background:#7f1d1d;color:#ffffff;border-color:#ef4444;display:none;";
+    clearBtn.textContent = getI18n('rev_clear_btn');
+    clearBtn.onclick = clearReverseImageSearch;
+
+    box.appendChild(fileInput);
+    box.appendChild(uploadBtn);
+    box.appendChild(urlInput);
+    box.appendChild(urlBtn);
+    box.appendChild(thresholdWrap);
+    box.appendChild(statusSpan);
+    box.appendChild(clearBtn);
+    return box;
+}
+
+function updateReverseSearchUI() {
+    const label = reverseSearchSourceLabel || getI18n('rev_default_label');
+    const pct = Math.round(reverseSearchMinScore * 100);
+
+    document.querySelectorAll(".goods-reverse-search-box").forEach(box => {
+        const uploadEl = box.querySelector(".goods-rev-upload-btn");
+        const urlInputEl = box.querySelector(".goods-rev-url-input");
+        const urlBtnEl = box.querySelector(".goods-rev-url-btn");
+        const statusEl = box.querySelector(".goods-rev-status");
+        const clearEl = box.querySelector(".goods-rev-clear");
+
+        if (uploadEl) uploadEl.textContent = getI18n('rev_search_btn');
+        if (urlInputEl) urlInputEl.placeholder = getI18n('rev_url_placeholder');
+        if (urlBtnEl) urlBtnEl.textContent = getI18n('rev_match_url_btn');
+
+        if (statusEl) {
+            if (!reverseSearchActive) {
+                statusEl.textContent = "";
+            } else if (visualIndexPromise) {
+                statusEl.textContent = formatI18n('rev_indexing', { label });
+            } else {
+                statusEl.textContent = formatI18n('rev_matched', { label, pct });
+            }
+        }
+        if (clearEl) {
+            clearEl.textContent = getI18n('rev_clear_btn');
+            clearEl.style.display = reverseSearchActive ? "inline-block" : "none";
+        }
+    });
+}
+
+function ensureSimilarGoodsSectionInModal() {
+    const card = document.getElementById("goods-detail-card");
+    if (!card || document.getElementById("goods-detail-similar-section")) return;
+
+    const section = document.createElement("div");
+    section.id = "goods-detail-similar-section";
+    section.className = "goods-detail-section";
+    section.style.marginTop = "0.9rem";
+    section.style.paddingTop = "0.75rem";
+    section.style.borderTop = "1px solid #334155";
+    section.style.marginBottom = "0";
+
+    section.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+            <span id="goods-detail-similar-label" class="goods-detail-meta-label" style="margin-bottom:0;"></span>
+            <button id="goods-detail-filter-similar-btn" type="button" class="goods-action-btn" style="background:#1e3a8a;color:#ffffff;border-color:#3b82f6;padding:0.2rem 0.5rem;font-size:0.7rem;"></button>
+        </div>
+        <div id="goods-detail-similar-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:0.55rem;margin-top:0.45rem;"></div>
+    `;
+
+    card.appendChild(section);
+}
+
+async function renderSimilarGoodsInModal(item) {
+    ensureSimilarGoodsSectionInModal();
+    const section = document.getElementById("goods-detail-similar-section");
+    const labelEl = document.getElementById("goods-detail-similar-label");
+    const gridEl = document.getElementById("goods-detail-similar-grid");
+    const filterBtn = document.getElementById("goods-detail-filter-similar-btn");
+    if (!section || !labelEl || !gridEl) return;
+
+    labelEl.textContent = getI18n('similar_label');
+    if (filterBtn) {
+        filterBtn.textContent = getI18n('similar_filter_btn');
+        filterBtn.onclick = () => runReverseImageSearchFromItem(item);
+    }
+
+    gridEl.innerHTML = `<span style="color:#94a3b8;font-size:0.78rem;">${getI18n('similar_loading')}</span>`;
+
+    const matches = await findVisuallySimilarGoods(item, { topK: 6, minSimilarity: 0.25 });
+
+    if (currentDetailModalItem !== item) return;
+
+    gridEl.innerHTML = "";
+    if (!matches.length) {
+        gridEl.innerHTML = `<span style="color:#94a3b8;font-size:0.78rem;">${getI18n('similar_empty')}</span>`;
+        return;
+    }
+
+    matches.forEach(({ item: simItem, score }) => {
+        const cardBtn = document.createElement("button");
+        cardBtn.type = "button";
+        cardBtn.style.cssText = `
+            display:flex;flex-direction:column;align-items:center;gap:0.35rem;
+            padding:0.45rem;border-radius:0.5rem;border:1px solid #334155;
+            background:#1e293b;color:#f8fafc;cursor:pointer;text-align:center;
+        `;
+        cardBtn.addEventListener("click", () => openGoodsDetailModal(simItem));
+
+        const thumb = document.createElement("img");
+        thumb.style.cssText = "width:64px;height:64px;object-fit:contain;border-radius:0.35rem;background:#0f172a;";
+        applyImageFallback(thumb, simItem.pictureUrl, getLocalizedName(simItem));
+
+        const titleSpan = document.createElement("span");
+        titleSpan.style.cssText = "font-size:0.72rem;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;";
+        titleSpan.textContent = getLocalizedName(simItem);
+
+        const pctSpan = document.createElement("span");
+        pctSpan.style.cssText = "font-size:0.68rem;color:#93c5fd;font-weight:700;";
+        pctSpan.textContent = `${Math.round(score * 100)}%`;
+
+        cardBtn.appendChild(thumb);
+        cardBtn.appendChild(titleSpan);
+        cardBtn.appendChild(pctSpan);
+        gridEl.appendChild(cardBtn);
+    });
+}
+
 document.addEventListener("DOMContentLoaded", startGoodsEngine);
 
 function pruneExtraTableHeaders() {
@@ -124,50 +777,12 @@ function pruneExtraTableHeaders() {
 }
 
 function injectGoodsStyles() {
+    document.getElementById("goods-rotate-overlay")?.remove();
+
     if (!document.getElementById("goods-mobile-responsive-css")) {
         const style = document.createElement("style");
         style.id = "goods-mobile-responsive-css";
         style.innerHTML = `
-            /* Overlay setup */
-            #goods-rotate-overlay {
-                display: none;
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100vw;
-                height: 100vh;
-                background-color: rgba(15, 23, 42, 0.95);
-                color: #ffffff;
-                z-index: 99999;
-                justify-content: center;
-                align-items: center;
-                text-align: center;
-                padding: 2rem;
-                backdrop-filter: blur(8px);
-            }
-
-            #goods-rotate-overlay .rotate-content {
-                display: flex;
-                flex-direction: column;
-                gap: 0.75rem;
-                align-items: center;
-                font-weight: 600;
-                line-height: 1.5;
-            }
-
-            #goods-rotate-overlay .rotate-icon {
-                font-size: 3rem;
-                animation: rotate-anim 2s infinite ease-in-out;
-                margin-bottom: 0.5rem;
-            }
-
-            @keyframes rotate-anim {
-                0% { transform: rotate(0deg); }
-                50% { transform: rotate(90deg); }
-                100% { transform: rotate(0deg); }
-            }
-
-            /* Ensure full table content fits without horizontal scrollbar or right-edge gap */
             #goods-app-root {
                 width: 100%;
                 max-width: 100%;
@@ -196,22 +811,22 @@ function injectGoodsStyles() {
 
             #goods-table-scroll-wrap th:nth-child(1),
             #goods-table-scroll-wrap td:nth-child(1) {
-                width: 38%;
+                width: 34%;
             }
 
             #goods-table-scroll-wrap th:nth-child(2),
             #goods-table-scroll-wrap td:nth-child(2) {
-                width: 104px;
+                width: 96px;
             }
 
             #goods-table-scroll-wrap th:nth-child(3),
             #goods-table-scroll-wrap td:nth-child(3) {
-                width: 32%;
+                width: 38%;
             }
 
             #goods-table-scroll-wrap th:nth-child(4),
             #goods-table-scroll-wrap td:nth-child(4) {
-                width: 110px;
+                width: 104px;
             }
 
             #goods-table-scroll-wrap th,
@@ -221,16 +836,102 @@ function injectGoodsStyles() {
                 word-break: break-word;
             }
 
+            .goods-table-tags-wrap {
+                display: flex;
+                flex-wrap: wrap;
+                gap: clamp(0.14rem, 0.45vw, 0.2rem);
+                align-items: center;
+                min-width: 0;
+            }
+
+            .goods-table-tag-chip {
+                display: inline-block;
+                width: clamp(3.6rem, 16vw, 6.2rem);
+                max-width: 100%;
+                min-width: 0;
+                padding: clamp(0.12rem, 0.4vw, 0.2rem) clamp(0.25rem, 1vw, 0.48rem);
+                border-radius: 0.25rem;
+                font-size: clamp(0.56rem, 2vw, 0.72rem);
+                line-height: 1.35;
+                font-weight: 700;
+                text-align: center;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                vertical-align: middle;
+                box-sizing: border-box;
+            }
+
+            .goods-table-tag-chip.is-overflowing {
+                text-align: left;
+            }
+
+            .goods-subgroup-list {
+                display: flex;
+                flex-direction: column;
+                gap: 0.4rem;
+                margin-top: 0.25rem;
+            }
+
+            .goods-subgroup-box {
+                background-color: rgba(30, 41, 59, 0.55);
+                border: 1px solid #334155;
+                border-radius: 0.375rem;
+                padding: 0.35rem 0.45rem;
+            }
+
+            .goods-subgroup-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                width: 100%;
+                background: transparent;
+                border: none;
+                padding: 0.1rem 0.15rem;
+                color: #e2e8f0;
+                font-size: 0.72rem;
+                font-weight: 700;
+                cursor: pointer;
+                text-align: left;
+            }
+
+            .goods-subgroup-header:hover {
+                color: #93c5fd;
+            }
+
+            .goods-subgroup-meta {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.35rem;
+                font-size: 0.68rem;
+                color: #94a3b8;
+            }
+
+            .goods-subgroup-tags {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.28rem;
+                margin-top: 0.35rem;
+                padding-top: 0.3rem;
+                border-top: 1px dashed rgba(148, 163, 184, 0.22);
+            }
+
+            .goods-subgroup-tags.collapsed {
+                display: none;
+            }
+
             .goods-name-trigger {
                 display: block;
                 width: 100%;
+                min-width: 0;
                 background: none;
                 border: none;
                 padding: 0;
                 margin: 0;
                 color: #f8fafc;
                 font-weight: 700;
-                font-size: inherit;
+                font-size: clamp(0.56rem, 2vw, 0.72rem);
+                line-height: 1.35;
                 text-align: left;
                 cursor: pointer;
                 overflow-wrap: anywhere;
@@ -264,7 +965,6 @@ function injectGoodsStyles() {
                 transform: scale(1.03);
             }
 
-            /* Item Detail Popup Card Modal */
             #goods-detail-backdrop {
                 display: none;
                 position: fixed;
@@ -425,7 +1125,6 @@ function injectGoodsStyles() {
                 background-color: #2563eb;
             }
 
-            /* Image Zoom Lightbox (Click toggle & Long-hold momentary zoom) */
             #goods-image-zoom-overlay {
                 display: none;
                 position: fixed;
@@ -460,7 +1159,6 @@ function injectGoodsStyles() {
                 -webkit-touch-callout: none;
             }
 
-            /* In-flow Filter Bar below title & language toggle */
             #goods-sticky-filter-bar {
                 position: relative;
                 z-index: 20;
@@ -504,7 +1202,6 @@ function injectGoodsStyles() {
                 border-color: #60a5fa;
             }
 
-            /* Symbol-only Aa button with hover tooltip */
             .goods-case-toggle-btn {
                 position: relative;
                 flex: 0 0 auto;
@@ -692,8 +1389,7 @@ function injectGoodsStyles() {
                 background-color: #4b5563;
             }
 
-            /* Floating Side Button (always accessible anywhere during scroll) */
-            #goods-side-trigger-btn {
+           #goods-side-trigger-btn {
                 position: fixed;
                 right: 0;
                 top: 50%;
@@ -719,7 +1415,6 @@ function injectGoodsStyles() {
                 border-color: #60a5fa;
             }
 
-            /* Slide-over Side Drawer Backdrop */
             #goods-side-backdrop {
                 display: none;
                 position: fixed;
@@ -732,7 +1427,6 @@ function injectGoodsStyles() {
                 display: block;
             }
 
-            /* Non-scrolling outer shell so collapse button stays strictly in middle of sidebar */
             #goods-side-drawer-shell {
                 position: fixed;
                 top: 0;
@@ -748,7 +1442,6 @@ function injectGoodsStyles() {
                 right: 0;
             }
 
-            /* Collapse button pinned to the vertical middle of the sidebar itself */
             #goods-side-collapse-btn {
                 position: absolute;
                 top: 50%;
@@ -777,7 +1470,6 @@ function injectGoodsStyles() {
                 color: #ffffff;
             }
 
-            /* Scrollable content inside the sidebar */
             #goods-side-drawer {
                 width: 100%;
                 height: 100%;
@@ -835,14 +1527,6 @@ function injectGoodsStyles() {
                 white-space: nowrap;
             }
 
-            /* Show rotate warning overlay on portrait mobile screens */
-            @media screen and (max-width: 768px) and (orientation: portrait) {
-                #goods-rotate-overlay {
-                    display: flex !important;
-                }
-            }
-
-            /* Responsive UI adjustments for mobile & zoomed views */
             @media (max-width: 640px) {
                 #goods-app-root {
                     font-size: 0.78rem !important;
@@ -857,8 +1541,8 @@ function injectGoodsStyles() {
                     font-size: 0.72rem !important;
                 }
 
-                #goods-app-root button {
-                    font-size: 0.68rem !important;
+                #goods-app-root button:not(.goods-name-trigger) {
+                    font-size: clamp(0.54rem, 2.2vw, 0.65rem);
                     padding: 0.2rem 0.38rem !important;
                 }
 
@@ -870,55 +1554,52 @@ function injectGoodsStyles() {
                     padding: 0.15rem 0.35rem !important;
                 }
 
+                .goods-name-trigger {
+                    font-size: clamp(0.54rem, 2.2vw, 0.65rem);
+                }
+
+                .goods-table-tag-chip {
+                    width: clamp(3.3rem, 15.5vw, 5.2rem);
+                    font-size: clamp(0.54rem, 2.2vw, 0.65rem);
+                    line-height: 1.35;
+                    padding: 0.12rem 0.28rem;
+                }
+
                 #goods-app-root table {
                     font-size: 0.72rem !important;
                 }
 
                 #goods-table-scroll-wrap th:nth-child(1),
                 #goods-table-scroll-wrap td:nth-child(1) {
-                    width: 36%;
+                    width: 34%;
                 }
 
                 #goods-table-scroll-wrap th:nth-child(2),
                 #goods-table-scroll-wrap td:nth-child(2) {
-                    width: 64px;
+                    width: 56px;
                 }
 
                 #goods-table-scroll-wrap th:nth-child(3),
                 #goods-table-scroll-wrap td:nth-child(3) {
-                    width: 34%;
+                    width: 38%;
                 }
 
                 #goods-table-scroll-wrap th:nth-child(4),
                 #goods-table-scroll-wrap td:nth-child(4) {
-                    width: 82px;
+                    width: 74px;
                 }
 
                 #goods-app-root td, #goods-app-root th {
-                    padding: 0.35rem 0.25rem !important;
+                    padding: 0.35rem 0.22rem !important;
                 }
 
                 .goods-thumb-img {
-                    max-width: 52px !important;
-                    max-height: 68px !important;
+                    max-width: 48px !important;
+                    max-height: 64px !important;
                 }
             }
         `;
         document.head.appendChild(style);
-    }
-
-    if (!document.getElementById("goods-rotate-overlay")) {
-        const overlay = document.createElement("div");
-        overlay.id = "goods-rotate-overlay";
-        overlay.innerHTML = `
-            <div class="rotate-content">
-                <div class="rotate-icon">📱🔄</div>
-                <p>画面を横にしてご覧ください~</p>
-                <p>Please Rotate Your Phone For A Better Experience~</p>
-                <p>請將螢幕旋轉至橫向以最佳體驗~</p>
-            </div>
-        `;
-        document.body.appendChild(overlay);
     }
 
     setupDetailModal();
@@ -1022,6 +1703,7 @@ function setupDetailModal() {
 function openGoodsDetailModal(item) {
     if (!item) return;
     setupDetailModal();
+    currentDetailModalItem = item;
 
     const d = goodsDict[goodsActiveLanguage] || goodsDict.en;
     const backdrop = document.getElementById("goods-detail-backdrop");
@@ -1071,7 +1753,7 @@ function openGoodsDetailModal(item) {
     if (tagsValEl) {
         tagsValEl.innerHTML = (item.tags || []).map(t => {
             const conf = getTagConfig(t);
-            return `<span style="background:${conf.bg}; color:${conf.text}; padding: 0.2rem 0.48rem; border-radius: 0.25rem; font-size: 0.72rem; font-weight: 700; white-space: nowrap;">${getLocalizedTag(t)}</span>`;
+            return `<span style="background:${conf.bg}; color:${conf.text}; padding: 0.2rem 0.48rem; border-radius: 0.25rem; font-size: 0.72rem; font-weight: 700; white-space: nowrap;">${formatTagWithIcon(t)}</span>`;
         }).join("");
     }
 
@@ -1101,9 +1783,11 @@ function openGoodsDetailModal(item) {
     if (backdrop) {
         backdrop.classList.add("open");
     }
+    renderSimilarGoodsInModal(item);
 }
 
 function closeGoodsDetailModal() {
+    currentDetailModalItem = null;
     const backdrop = document.getElementById("goods-detail-backdrop");
     if (backdrop) backdrop.classList.remove("open");
 }
@@ -1507,6 +2191,10 @@ function setupFloatingSideFilter() {
         dateSortSec.className = "goods-drawer-section";
         dateSortSec.appendChild(buildDateSortBlock("drawer"));
 
+        const revSec = document.createElement("div");
+        revSec.className = "goods-drawer-section";
+        revSec.appendChild(buildReverseSearchBlock("drawer"));
+
         const modeSec = document.createElement("div");
         modeSec.className = "goods-drawer-section";
         modeSec.innerHTML = `
@@ -1537,6 +2225,7 @@ function setupFloatingSideFilter() {
         drawer.appendChild(header);
         drawer.appendChild(searchSec);
         drawer.appendChild(dateSortSec);
+        drawer.appendChild(revSec);
         drawer.appendChild(modeSec);
         drawer.appendChild(tagsSec);
         drawer.appendChild(footerSec);
@@ -1554,6 +2243,77 @@ function setupFloatingSideFilter() {
     renderSideDrawerControls();
 }
 
+function createTagFilterButton(tagKey) {
+    const conf = getTagConfig(tagKey);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.title = getLocalizedTag(tagKey);
+
+    const isWhitelisted = whitelistTags.has(tagKey);
+    const isBlacklisted = blacklistTags.has(tagKey);
+
+    let label = formatTagWithIcon(tagKey);
+    let bgColor = conf.bg;
+    let textColor = conf.text;
+    let borderStyle = '1px solid rgba(255, 255, 255, 0.14)';
+    let opacityStyle = '1';
+
+    if (isBlacklisted) {
+        label = `× ${label}`;
+        bgColor = '#4b5563';
+        textColor = '#d1d5db';
+        opacityStyle = '0.65';
+        borderStyle = goodsListTarget === 'blacklist' ? '2px solid #9ca3af' : '1px dashed #9ca3af';
+    } else if (isWhitelisted) {
+        borderStyle = goodsListTarget === 'whitelist' ? '2px solid #ffffff' : '1px dashed #ffffff';
+    }
+
+    btn.innerText = label;
+    btn.onclick = () => toggleSelectTag(tagKey);
+    btn.style.cssText = `background-color:${bgColor};color:${textColor};border:${borderStyle};opacity:${opacityStyle};border-radius:0.25rem;padding:0.2rem 0.48rem;font-size:0.72rem;font-weight:700;cursor:pointer;white-space:nowrap;`;
+    return btn;
+}
+
+function buildCollapsibleSubgroupSection(subgroup) {
+    ensureSubgroupDefaultsInitialized();
+    const isCollapsed = collapsedSubgroups.has(subgroup.key);
+    const activeCount = subgroup.tags.filter(t => whitelistTags.has(t) || blacklistTags.has(t)).length;
+
+    const box = document.createElement("div");
+    box.className = "goods-subgroup-box";
+
+    const headerBtn = document.createElement("button");
+    headerBtn.type = "button";
+    headerBtn.className = "goods-subgroup-header";
+    headerBtn.setAttribute("aria-expanded", String(!isCollapsed));
+    headerBtn.onclick = () => toggleSubgroupCollapse(subgroup.key);
+
+    const titleSpan = document.createElement("span");
+    const subIcon = subgroup.icon ? ` ${subgroup.icon}` : '';
+    titleSpan.innerText = `${getSubgroupLabel(subgroup.key)}${subIcon}`;
+
+    const metaSpan = document.createElement("span");
+    metaSpan.className = "goods-subgroup-meta";
+    const countText = activeCount > 0 ? `★${activeCount} · ${subgroup.tags.length}` : `${subgroup.tags.length}`;
+    metaSpan.innerText = `${countText} ${isCollapsed ? '▸' : '▾'}`;
+
+    headerBtn.appendChild(titleSpan);
+    headerBtn.appendChild(metaSpan);
+
+    const tagsWrap = document.createElement("div");
+    tagsWrap.className = `goods-subgroup-tags${isCollapsed ? ' collapsed' : ''}`;
+
+    subgroup.tags.forEach(tagKey => {
+        if (ALL_TAGS.includes(tagKey)) {
+            tagsWrap.appendChild(createTagFilterButton(tagKey));
+        }
+    });
+
+    box.appendChild(headerBtn);
+    box.appendChild(tagsWrap);
+    return box;
+}
+
 function renderSideDrawerControls() {
     const d = goodsDict[goodsActiveLanguage] || goodsDict.en;
     const triggerBtn = document.getElementById("goods-side-trigger-btn");
@@ -1563,7 +2323,8 @@ function renderSideDrawerControls() {
 
     const hasDateFilter = Boolean(goodsDateFrom || goodsDateTo) ? 1 : 0;
     const hasSearchFilter = Boolean(goodsSearchQuery.trim()) ? 1 : 0;
-    const totalActive = whitelistTags.size + blacklistTags.size + hasDateFilter + hasSearchFilter;
+    const hasRevFilter = reverseSearchActive ? 1 : 0;
+    const totalActive = whitelistTags.size + blacklistTags.size + hasDateFilter + hasSearchFilter + hasRevFilter;
 
     if (triggerBtn) {
         triggerBtn.innerText = `${getI18n('side_btn')}${totalActive > 0 ? ` (${totalActive})` : ''}`;
@@ -1606,56 +2367,30 @@ function renderSideDrawerControls() {
     if (!tagsContainer) return;
     tagsContainer.innerHTML = "";
 
-    const groups = [
-        { label: d.events, filterFn: conf => conf.group === 'event' || PARENT_TAG_GROUPS.includes(conf.group) },
-        { label: d.items, filterFn: conf => !['event', 'character'].includes(conf.group) && !PARENT_TAG_GROUPS.includes(conf.group) },
-        { label: d.chars, filterFn: conf => conf.group === 'character' }
+    const subgroups = getSubgroupEntries();
+    const categories = [
+        { label: d.events, cat: 'event' },
+        { label: d.items, cat: 'item' },
+        { label: d.chars, cat: 'character' }
     ];
 
-    groups.forEach(g => {
+    categories.forEach(c => {
+        const matchingSubgroups = subgroups.filter(s => s.category === c.cat && s.tags.some(t => ALL_TAGS.includes(t)));
+        if (matchingSubgroups.length === 0) return;
+
         const sec = document.createElement("div");
         sec.className = "goods-drawer-section";
 
         const lbl = document.createElement("span");
         lbl.className = "goods-drawer-section-label";
-        lbl.innerText = g.label;
+        lbl.innerText = c.label;
         sec.appendChild(lbl);
 
-        const wrap = document.createElement("div");
-        wrap.className = "goods-drawer-tags-wrap";
+        const list = document.createElement("div");
+        list.className = "goods-subgroup-list";
+        matchingSubgroups.forEach(sub => list.appendChild(buildCollapsibleSubgroupSection(sub)));
+        sec.appendChild(list);
 
-        ALL_TAGS.forEach(tagKey => {
-            const conf = getTagConfig(tagKey);
-            if (!g.filterFn(conf)) return;
-
-            const isWhitelisted = whitelistTags.has(tagKey);
-            const isBlacklisted = blacklistTags.has(tagKey);
-
-            let label = getLocalizedTag(tagKey);
-            let bgColor = conf.bg;
-            let textColor = conf.text;
-            let borderStyle = '1px solid transparent';
-            let opacityStyle = '1';
-
-            if (isBlacklisted) {
-                label = `× ${label}`;
-                bgColor = '#4b5563';
-                textColor = '#d1d5db';
-                opacityStyle = '0.65';
-                borderStyle = goodsListTarget === 'blacklist' ? '2px solid #9ca3af' : '1px dashed #9ca3af';
-            } else if (isWhitelisted) {
-                borderStyle = goodsListTarget === 'whitelist' ? '2px solid #ffffff' : '1px dashed #ffffff';
-            }
-
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.innerText = label;
-            btn.onclick = () => toggleSelectTag(tagKey);
-            btn.style.cssText = `background-color:${bgColor};color:${textColor};border:${borderStyle};opacity:${opacityStyle};border-radius:0.25rem;padding:0.22rem 0.55rem;font-size:0.75rem;font-weight:700;cursor:pointer;white-space:nowrap;`;
-            wrap.appendChild(btn);
-        });
-
-        sec.appendChild(wrap);
         tagsContainer.appendChild(sec);
     });
 }
@@ -1704,6 +2439,7 @@ function setupStickyFilterDropdown() {
     stickyBar.appendChild(topBar);
 
     stickyBar.appendChild(buildDateSortBlock("main"));
+    stickyBar.appendChild(buildReverseSearchBlock("main"));
 
     const dropdownBody = document.createElement("div");
     dropdownBody.id = "goods-filter-dropdown-body";
@@ -1828,7 +2564,8 @@ function updateFilterHeaderButtons() {
 
     const hasDateFilter = Boolean(goodsDateFrom || goodsDateTo) ? 1 : 0;
     const hasSearchFilter = Boolean(goodsSearchQuery.trim()) ? 1 : 0;
-    const totalActive = whitelistTags.size + blacklistTags.size + hasDateFilter + hasSearchFilter;
+    const hasRevFilter = reverseSearchActive ? 1 : 0;
+    const totalActive = whitelistTags.size + blacklistTags.size + hasDateFilter + hasSearchFilter + hasRevFilter;
     const arrow = isFilterDropdownOpen ? "▲" : "▼";
     const countBadge = totalActive > 0 ? ` (${totalActive})` : "";
 
@@ -1848,7 +2585,7 @@ function updateFilterHeaderButtons() {
 function updateSearchDateSortLabels() {
     const caseLabel = getI18n('case_sensitive');
 
-    document.querySelectorAll(".goods-search-input").forEach(input => {
+    document.querySelectorAll(".goods-search-input:not(.goods-rev-url-input)").forEach(input => {
         input.placeholder = getI18n('search_placeholder');
     });
 
@@ -1889,6 +2626,27 @@ function startGoodsEngine() {
     if (!document.getElementById("goods-app-root")) return;
     injectGoodsStyles();
     setupStickyFilterDropdown();
+    const mobileMq = window.matchMedia("(max-width: 640px)");
+    const handleBreakpointChange = () => updateTableTagChipAlignment();
+    if (mobileMq.addEventListener) {
+        mobileMq.addEventListener("change", handleBreakpointChange);
+    } else {
+        mobileMq.addListener(handleBreakpointChange);
+    }
+    if (typeof ResizeObserver !== "undefined") {
+        const tableWrap = document.getElementById("goods-table-scroll-wrap");
+        if (tableWrap) {
+            let rafId = null;
+            const ro = new ResizeObserver(() => {
+                if (rafId !== null) return;
+                rafId = requestAnimationFrame(() => {
+                    rafId = null;
+                    updateTableTagChipAlignment(tableWrap);
+                });
+            });
+            ro.observe(tableWrap);
+        }
+    }
     fetch('/data/goods.json')
         .then(res => res.json())
         .then(data => {
@@ -1937,6 +2695,7 @@ function updateUI() {
     if (thSrc) thSrc.remove();
 
     updateSearchDateSortLabels();
+    updateReverseSearchUI();
     updateFilterHeaderButtons();
 }
 
@@ -2005,6 +2764,11 @@ function selectGoodsLanguage(lang) {
         updateUI();
         renderTagSearchBox();
         renderGoodsTable();
+
+        const detailBackdrop = document.getElementById("goods-detail-backdrop");
+        if (detailBackdrop && detailBackdrop.classList.contains("open") && currentDetailModalItem) {
+            openGoodsDetailModal(currentDetailModalItem);
+        }
     });
 }
 
@@ -2073,6 +2837,7 @@ function resetAllFilters() {
         goodsSearchQuery = '';
         goodsDateFrom = '';
         goodsDateTo = '';
+        clearReverseImageSearch();
 
         syncInputsFromState();
         syncModeButtonStyles();
@@ -2174,43 +2939,19 @@ function renderTagSearchBox() {
         character: document.getElementById("goods-tags-character"),
         item: document.getElementById("goods-tags-item")
     };
-    Object.values(containers).forEach(c => { if (c) c.innerHTML = ""; });
+    Object.values(containers).forEach(c => {
+        if (!c) return;
+        c.innerHTML = "";
+        c.className = "goods-subgroup-list";
+    });
 
-    ALL_TAGS.forEach(tagKey => {
-        const conf = getTagConfig(tagKey);
-        const btn = document.createElement("button");
-        btn.type = "button";
-
-        const isWhitelisted = whitelistTags.has(tagKey);
-        const isBlacklisted = blacklistTags.has(tagKey);
-
-        let label = getLocalizedTag(tagKey);
-        let bgColor = conf.bg;
-        let textColor = conf.text;
-        let borderStyle = '1px solid transparent';
-        let opacityStyle = '1';
-
-        if (isBlacklisted) {
-            label = `× ${label}`;
-            bgColor = '#4b5563';
-            textColor = '#d1d5db';
-            opacityStyle = '0.65';
-            borderStyle = goodsListTarget === 'blacklist' ? '2px solid #9ca3af' : '1px dashed #9ca3af';
-        } else if (isWhitelisted) {
-            borderStyle = goodsListTarget === 'whitelist' ? '2px solid #ffffff' : '1px dashed #ffffff';
-        }
-
-        btn.innerText = label;
-        btn.onclick = () => toggleSelectTag(tagKey);
-        btn.style.cssText = `background-color: ${bgColor}; color: ${textColor}; border: ${borderStyle}; opacity: ${opacityStyle}; border-radius: 0.25rem; padding: 0.2rem 0.5rem; font-size: 0.75rem; font-weight: 700; cursor: pointer; white-space: nowrap;`;
-
-        if (conf.group === 'event' || PARENT_TAG_GROUPS.includes(conf.group)) {
-            containers.event?.appendChild(btn);
-        } else if (conf.group === 'character') {
-            containers.character?.appendChild(btn);
-        } else {
-            containers.item?.appendChild(btn);
-        }
+    const subgroups = getSubgroupEntries();
+    subgroups.forEach(sub => {
+        const targetContainer = containers[sub.category] || containers.item;
+        if (!targetContainer) return;
+        const visibleTags = sub.tags.filter(t => ALL_TAGS.includes(t));
+        if (visibleTags.length === 0) return;
+        targetContainer.appendChild(buildCollapsibleSubgroupSection({ ...sub, tags: visibleTags }));
     });
 
     renderSideDrawerControls();
@@ -2226,6 +2967,10 @@ function expandSelectedTags(tagSet) {
 }
 
 function sortFilteredGoods(list) {
+    if (reverseSearchActive) {
+        return [...list].sort((a, b) => (reverseSearchScoresByItem.get(b) ?? 0) - (reverseSearchScoresByItem.get(a) ?? 0));
+    }
+
     const copy = [...list];
     if (goodsSortOrder === 'name_asc') {
         copy.sort((a, b) => getLocalizedName(a).localeCompare(getLocalizedName(b), goodsActiveLanguage));
@@ -2270,6 +3015,11 @@ function renderGoodsTable() {
         if (!matchesSearchQuery(item)) return false;
         if (!matchesDate(item)) return false;
 
+        if (reverseSearchActive) {
+            const simScore = reverseSearchScoresByItem.get(item);
+            if (typeof simScore !== 'number' || simScore < reverseSearchMinScore) return false;
+        }
+
         if (expandedBlacklist.length > 0) {
             const hasBlacklisted = itemTags.some(t => expandedBlacklist.includes(t));
             if (hasBlacklisted) return false;
@@ -2293,14 +3043,24 @@ function renderGoodsTable() {
         tr.style.borderBottom = "1px solid #374151";
 
         const itemName = getLocalizedName(item);
-        const tagsHtml = (item.tags || []).map(t => `<span style="background:${getTagConfig(t).bg}; color:${getTagConfig(t).text}; padding: 0.15rem 0.38rem; border-radius: 0.25rem; font-size: 0.7rem; font-weight: 700; white-space: nowrap;">${getLocalizedTag(t)}</span>`).join("");
+        const tagsHtml = (item.tags || []).map(t => {
+            const conf = getTagConfig(t);
+            const fullText = formatTagWithIcon(t);
+            const escapedTitle = fullText.replace(/"/g, '&quot;');
+            return `<span class="goods-table-tag-chip" title="${escapedTitle}" style="background:${conf.bg}; color:${conf.text};">${fullText}</span>`;
+        }).join("");
 
         const tdName = document.createElement("td");
         tdName.style.cssText = "padding: 0.65rem 0.6rem 0.65rem 0.55rem; font-weight: 700; color: white; vertical-align: middle;";
         const nameBtn = document.createElement("button");
         nameBtn.type = "button";
         nameBtn.className = "goods-name-trigger";
-        nameBtn.textContent = itemName;
+        if (reverseSearchActive && reverseSearchScoresByItem.has(item)) {
+            const pct = Math.round((reverseSearchScoresByItem.get(item) || 0) * 100);
+            nameBtn.textContent = `${itemName} (${pct}%)`;
+        } else {
+            nameBtn.textContent = itemName;
+        }
         nameBtn.addEventListener("click", () => openGoodsDetailModal(item));
         tdName.appendChild(nameBtn);
 
@@ -2313,9 +3073,9 @@ function renderGoodsTable() {
         tdPic.appendChild(imgEl);
 
         const tdTags = document.createElement("td");
-        tdTags.style.cssText = "padding: 0.65rem 0.5rem; vertical-align: middle;";
+        tdTags.style.cssText = "padding: 0.55rem 0.45rem; vertical-align: middle;";
         const tagsWrap = document.createElement("div");
-        tagsWrap.style.cssText = "display: flex; flex-wrap: wrap; gap: 0.25rem;";
+        tagsWrap.className = "goods-table-tags-wrap";
         tagsWrap.innerHTML = tagsHtml;
         tdTags.appendChild(tagsWrap);
 
@@ -2330,10 +3090,22 @@ function renderGoodsTable() {
         tbody.appendChild(tr);
     });
 
+    updateTableTagChipAlignment(tbody);
     updateFilterHeaderButtons();
 }
 
+function updateTableTagChipAlignment(container = document) {
+    const chips = Array.from(container.querySelectorAll(".goods-table-tag-chip"));
+    if (chips.length === 0) return;
+    const overflowStates = chips.map(chip => chip.scrollWidth > chip.clientWidth);
+    chips.forEach((chip, i) => {
+        chip.classList.toggle("is-overflowing", overflowStates[i]);
+    });
+}
+
 function sortGoodsTable(columnIndex) {
+    reverseSearchActive = false;
+    updateReverseSearchUI();
     if (columnIndex === 0) {
         goodsSortOrder = 'name_asc';
     } else if (columnIndex === 3) {

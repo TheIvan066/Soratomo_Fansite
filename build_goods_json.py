@@ -116,6 +116,10 @@ EVENT_TRANSLATIONS: Dict[str, Tuple[str, str]] = {
     "hololive ERROR": ("hololive ERROR", "hololive ERROR"),
     "hololive friends": ("hololive friends", "hololive friends"),
     "hololive friends with u": ("hololive friends with u", "hololive friends with u"),
+    "hololive Meet 5周年記念": (
+        "hololive Meet 5th Anniversary",
+        "hololive Meet 5週年紀念",
+    ),
     "hololive OFFICIAL CARD GAME": (
         "hololive OFFICIAL CARD GAME",
         "hololive OFFICIAL CARD GAME",
@@ -216,7 +220,7 @@ EVENT_TRANSLATIONS: Dict[str, Tuple[str, str]] = {
     "ボイス": ("Voice Track", "音聲"),
     "リリース「Beyond」": ("'Beyond' Release", "「Beyond」發行"),
     "リリース「CHECK！」": ("'CHECK!' Release", "「CHECK！」發行"),
-    "リリース「Dreaming!」": ("'Dreaming!' Release", "「Dreaming!」發行"),
+    "リリース「Dreaming!」": ("'Dreaming!' Release", "「Dreaming！」發行"),
     "リリース「Futurity Step」": ("'Futurity Step' Release", "「Futurity Step」發行"),
     "リリース「My Loving」": ("'My Loving' Release", "「My Loving」發行"),
     "リリース「ON STAGE!」": ("'ON STAGE!' Release", "「ON STAGE!」發行"),
@@ -708,14 +712,12 @@ def is_item_unchanged(
     src_url = source_img_url.strip()
 
     if existing_pic.startswith("http"):
-        # Still on a remote link: unchanged iff it keeps the same original link
         return existing_pic == src_url
-    elif local_web_path_exists(existing_pic):
-        # Already downloaded locally: unchanged if source URL matches (or was blank)
+    if local_web_path_exists(existing_pic):
         return True
-    else:
-        # Local file missing/empty: treat as needing re-check/re-download
-        return False
+    if not existing_pic and not src_url.startswith("http"):
+        return True
+    return False
 
 
 def main():
@@ -738,12 +740,8 @@ def main():
     translation_glossary = build_translation_glossary(translation_rows)
     unmapped_tags = set()
 
-    # Plan each row first so we only download when necessary:
-    # - Unchanged + valid local pictureUrl -> keep existing JSON entry verbatim, no download
-    # - Unchanged + still remote pictureUrl -> retry download; if downloaded fine, only update pictureUrl
-    # - Changed / new -> download (if needed) and build JSON entry
     planned_entries: List[Dict[str, Any]] = []
-    download_tasks: Dict[str, str] = {}  # url -> stem
+    download_tasks: Dict[str, str] = {}
 
     skipped_unchanged_local = 0
     retry_unchanged_remote = 0
@@ -757,6 +755,7 @@ def main():
         raw_en = row.get("Name (English)", "").strip()
         raw_zh = row.get("Name (Traditional Chinese)", "").strip()
 
+        # Fallback using Translations sheet glossary if Column D or E is empty
         if not raw_en or not raw_zh:
             fb_en, fb_zh = apply_glossary_translation(raw_ja, translation_glossary)
             raw_en = raw_en or fb_en or raw_ja
@@ -766,6 +765,7 @@ def main():
         full_en = concat_event_and_name(ev_en, raw_en)
         full_zh = concat_event_and_name(ev_zh, raw_zh)
 
+        # Column K ('Other description') -> Column L (Traditional Chinese) & Column M (English)
         desc_ja = row.get("Other description", "").strip()
         if not desc_ja and is_promotional_note_event(raw_event):
             desc_ja = " ".join(raw_event.split())
@@ -875,17 +875,14 @@ def main():
     for entry in planned_entries:
         mode = entry["mode"]
         if mode == "keep_verbatim":
-            # Do nothing to the JSON entry
             goods_list.append(entry["existing"])
         elif mode == "retry_remote_keep_entry":
             existing_obj = entry["existing"]
             orig_url = entry["img_url"]
             downloaded_local = url_to_local_web_path.get(orig_url)
             if downloaded_local:
-                # Picture downloaded fine: only update pictureUrl, leave rest of JSON entry untouched
                 existing_obj["pictureUrl"] = downloaded_local
                 retried_succeeded += 1
-            # If still not downloaded, keep original remote link and leave entry untouched
             goods_list.append(existing_obj)
         else:
             item = entry["candidate"]
