@@ -1,3 +1,5 @@
+const DEFAULT_SUBGROUP_GRADIENT = { start: '#93c5fd', end: '#1e3a8a' };
+
 const TAG_COLORS = {
     event: { bg: '#6366f1', text: '#ffffff', group: 'event' },
     character: { bg: '#f59e0b', text: '#000000', group: 'character' },
@@ -23,6 +25,7 @@ const TAG_SUBGROUPS = {
         category: 'event',
         defaultOpen: false,
         color: { bg: '#818cf8', text: '#0f172a' },
+        gradient: { start: '#c7d2fe', end: '#3730a3' },
         icon: '📚',
         tags: ['comiket', 'c95', 'c96', 'c97', 'c98', 'c99', 'c100', 'c101', 'c102', 'c103', 'c104', 'c105', 'c106', 'c107', 'c108']
     },
@@ -30,6 +33,7 @@ const TAG_SUBGROUPS = {
         category: 'event',
         defaultOpen: false,
         color: { bg: '#2563eb', text: '#ffffff' },
+        gradient: { start: '#93c5fd', end: '#1e3a8a' },
         icon: '🎉',
         tags: ['anniversary', '4th_anniversary', '5th_anniversary', '6th_anniversary', '7th_anniversary', '8th_anniversary', '9th_anniversary', '10th_anniversary']
     },
@@ -37,6 +41,7 @@ const TAG_SUBGROUPS = {
         category: 'event',
         defaultOpen: false,
         color: { bg: '#ec4899', text: '#ffffff' },
+        gradient: { start: '#f9a8d4', end: '#9d174d' },
         icon: '🎂',
         tags: ['birthday', 'birthday_2019', 'birthday_2020', 'birthday_2021', 'birthday_2022', 'birthday_2023', 'birthday_2024', 'birthday_2025', 'birthday_2026']
     },
@@ -44,6 +49,7 @@ const TAG_SUBGROUPS = {
         category: 'event',
         defaultOpen: false,
         color: { bg: '#7c3aed', text: '#ffffff' },
+        gradient: { start: '#ddd6fe', end: '#4c1d95' },
         icon: '🎤',
         tags: [
             'live', 'live_dream', 'live_parallel_time', 'live_role_play', 'live_milky_way',
@@ -55,6 +61,7 @@ const TAG_SUBGROUPS = {
         category: 'event',
         defaultOpen: false,
         color: { bg: '#0284c7', text: '#ffffff' },
+        gradient: { start: '#7dd3fc', end: '#075985' },
         icon: '🎪',
         tags: ['holo_fes', 'holo_fes_1', 'holo_fes_2', 'holo_fes_3', 'holo_fes_4', 'holo_fes_5', 'holo_fes_6', 'holo_fes_7', 'holo_fes_8']
     },
@@ -62,14 +69,15 @@ const TAG_SUBGROUPS = {
         category: 'event',
         defaultOpen: false,
         color: { bg: '#0d9488', text: '#ffffff' },
+        gradient: { start: '#99f6e4', end: '#115e59' },
         icon: '✨',
         tags: ['album_release', 'fanclub', 'watanuki', 'hololive_city_24', 'hololive_alt', 'error_hololive', 'earth', 'collab', 'overseas_only']
     },
-
     bonuses_signatures: {
         category: 'item',
         defaultOpen: true,
         color: { bg: '#d97706', text: '#ffffff' },
+        gradient: { start: '#fde68a', end: '#92400e' },
         icon: '✍️',
         tags: ['purchase_bonus', 'signed_handwritten', 'signed_replicated', 'messages']
     },
@@ -77,6 +85,7 @@ const TAG_SUBGROUPS = {
         category: 'item',
         defaultOpen: true,
         color: { bg: '#b45309', text: '#ffffff' },
+        gradient: { start: '#fed7aa', end: '#7c2d12' },
         icon: '✏️',
         tags: ['stationery', 'chekis', 'stickers', 'files', 'books']
     },
@@ -84,13 +93,19 @@ const TAG_SUBGROUPS = {
         category: 'item',
         defaultOpen: true,
         color: { bg: '#0891b2', text: '#ffffff' },
+        gradient: { start: '#a5f3fc', end: '#155e75' },
         icon: '🪪',
-        tags: [ 'penlights', 'cards_postcards', 'tickets' , 'tapestries', 'posters', 'acrylic_stands', 'acrylic_panels', 'keyholders', 'button_badges', 'badges', 'keyholders', 'shikishi_boards', 'figures', 'art', 'uchiwa_fans']
+        tags: [
+            'penlights', 'cards_postcards', 'tickets', 'tapestries', 'posters',
+            'acrylic_stands', 'acrylic_panels', 'keyholders', 'button_badges',
+            'badges', 'shikishi_boards', 'figures', 'art', 'uchiwa_fans'
+        ]
     },
     clothings: {
         category: 'item',
         defaultOpen: true,
         color: { bg: '#4f46e5', text: '#ffffff' },
+        gradient: { start: '#c7d2fe', end: '#312e81' },
         icon: '👕',
         tags: ['clothings', 'caps_hats', 'scarves', 'shirts', 'hoodies', 'happi_coat', 'pants', 'socks', 'shoes', 'accessories', 'perfume']
     },
@@ -98,6 +113,7 @@ const TAG_SUBGROUPS = {
         category: 'item',
         defaultOpen: true,
         color: { bg: '#be123c', text: '#ffffff' },
+        gradient: { start: '#fecdd3', end: '#881337' },
         icon: '👜',
         tags: ['bags_backpacks', 'pouches', 'shopping_bags', 'cases_boxes', 'showcase_frames_stands']
     },
@@ -105,6 +121,7 @@ const TAG_SUBGROUPS = {
         category: 'item',
         defaultOpen: true,
         color: { bg: '#059669', text: '#ffffff' },
+        gradient: { start: '#a7f3d0', end: '#065f46' },
         icon: '🧸',
         tags: ['cups_bottles', 'food_and_drinks', 'coasters', 'towels', 'blankets', 'mats', 'plushies', 'cushions_body_pillows']
     },
@@ -112,6 +129,7 @@ const TAG_SUBGROUPS = {
         category: 'item',
         defaultOpen: true,
         color: { bg: '#6d28d9', text: '#ffffff' },
+        gradient: { start: '#e9d5ff', end: '#4c1d95' },
         icon: '💿',
         tags: ['voice_tracks', 'cd_dvd', 'blu_rays', 'disc_jacket']
     },
@@ -119,15 +137,15 @@ const TAG_SUBGROUPS = {
         category: 'item',
         defaultOpen: true,
         color: { bg: '#6d28d9', text: '#ffffff' },
-        icon: '💿',
+        gradient: { start: '#ddd6fe', end: '#3b0764' },
+        icon: '🧩',
         tags: ['tcg_related', 'gachas_kujis', 'electronics', 'phone_accessaries']
     },
-    
-
     mascots_staff: {
         category: 'character',
         defaultOpen: true,
         color: { bg: '#ea580c', text: '#ffffff' },
+        gradient: { start: '#fed7aa', end: '#9a3412' },
         icon: '🌟',
         tags: ['ankimo', 'nunnun', 'a_chan']
     },
@@ -135,27 +153,23 @@ const TAG_SUBGROUPS = {
         category: 'character',
         defaultOpen: true,
         color: { bg: '#2563eb', text: '#ffffff' },
+        gradient: { start: '#bfdbfe', end: '#1e40af' },
         icon: '🩵',
         tags: ['0th_gen', 'soraz', 'hoshimatic', 'multiple_talents', 'general_hololive']
     },
-
     other: {
         category: 'item',
         defaultOpen: false,
         color: { bg: '#64748b', text: '#ffffff' },
+        gradient: { start: '#cbd5e1', end: '#334155' },
         icon: '📦',
         tags: ['others']
     }
 };
 
 const TAG_ICONS = {
-    comiket: '📚',
-    anniversary: '🎉',
-    birthday: '🎂',
-    live: '🎤',
     soraz_first_gravity: '🌌',
     soraz_setsunateki: '⏳',
-    holo_fes: '🎪',
     album_release: '💿',
     fanclub: '🎟️',
     watanuki: '🏡',
@@ -165,7 +179,6 @@ const TAG_ICONS = {
     earth: '🌍',
     collab: '🤝',
     overseas_only: '✈️',
-
     purchase_bonus: '🎁',
     signed_handwritten: '✒️',
     signed_replicated: '✒️',
@@ -173,7 +186,6 @@ const TAG_ICONS = {
     cards_postcards: '🃏',
     chekis: '📸',
     tickets: '🎫',
-    stationery: '✏️',
     stickers: '📄️',
     files: '🗂️',
     books: '📖',
@@ -186,7 +198,6 @@ const TAG_ICONS = {
     art: '🖼️',
     shikishi_boards: '📜',
     showcase_frames_stands: '🗃️',
-    clothings: '👕',
     caps_hats: '🧢',
     scarves: '🧣',
     shirts: '👔',
@@ -221,8 +232,6 @@ const TAG_ICONS = {
     gachas_kujis: '🎰',
     electronics: '🔌',
     phone_accessaries: '📱',
-    others: '📦',
-
     ankimo: '🐻',
     nunnun: '☁️',
     a_chan: '👓',
@@ -233,145 +242,12 @@ const TAG_ICONS = {
     general_hololive: '🌐'
 };
 
-const TAG_DEFINITIONS = {
-    'comiket': { bg: '#818cf8', text: '#0f172a', group: 'comiket' },
-    'anniversary': { bg: '#2563eb', text: '#ffffff', group: 'anniversary' },
-    'birthday': { bg: '#ec4899', text: '#ffffff', group: 'birthday' },
-    'live': { bg: '#7c3aed', text: '#ffffff', group: 'live' },
-    'holo_fes': { bg: '#0284c7', text: '#ffffff', group: 'holo_fes' },
+const TAG_DEFINITIONS = {};
 
-    'live_dream': { bg: '#7c3aed', text: '#ffffff', group: 'live' },
-    'live_parallel_time': { bg: '#8b5cf6', text: '#ffffff', group: 'live' },
-    'live_role_play': { bg: '#6d28d9', text: '#ffffff', group: 'live' },
-    'live_milky_way': { bg: '#7c3aed', text: '#ffffff', group: 'live' },
-    'live_keep_shinin': { bg: '#8b5cf6', text: '#ffffff', group: 'live' },
-    'live_starry_bloomin': { bg: '#6d28d9', text: '#ffffff', group: 'live' },
-    'live_dreams_in_motion': { bg: '#7c3aed', text: '#ffffff', group: 'live' },
-    'live_everyday_of_light': { bg: '#8b5cf6', text: '#ffffff', group: 'live' },
-    'live_10': { bg: '#6d28d9', text: '#ffffff', group: 'live' },
-    'soraz_first_gravity': { bg: '#7c3aed', text: '#ffffff', group: 'live' },
-    'soraz_setsunateki': { bg: '#8b5cf6', text: '#ffffff', group: 'live' },
-
-    'holo_fes_1': { bg: '#0284c7', text: '#ffffff', group: 'holo_fes' },
-    'holo_fes_2': { bg: '#0369a1', text: '#ffffff', group: 'holo_fes' },
-    'holo_fes_3': { bg: '#0284c7', text: '#ffffff', group: 'holo_fes' },
-    'holo_fes_4': { bg: '#0369a1', text: '#ffffff', group: 'holo_fes' },
-    'holo_fes_5': { bg: '#0284c7', text: '#ffffff', group: 'holo_fes' },
-    'holo_fes_6': { bg: '#0369a1', text: '#ffffff', group: 'holo_fes' },
-    'holo_fes_7': { bg: '#0284c7', text: '#ffffff', group: 'holo_fes' },
-    'holo_fes_8': { bg: '#0369a1', text: '#ffffff', group: 'holo_fes' },
-
-    'album_release': { bg: '#0d9488', text: '#ffffff', group: 'event' },
-    'hololive_alt': { bg: '#0f766e', text: '#ffffff', group: 'event' },
-    'error_hololive': { bg: '#115e59', text: '#ffffff', group: 'event' },
-    'hololive_city_24': { bg: '#0d9488', text: '#ffffff', group: 'event' },
-    'earth': { bg: '#0f766e', text: '#ffffff', group: 'event' },
-    'watanuki': { bg: '#115e59', text: '#ffffff', group: 'event' },
-    'collab': { bg: '#0d9488', text: '#ffffff', group: 'event' },
-    'overseas_only': { bg: '#0f766e', text: '#ffffff', group: 'event' },
-    'fanclub': { bg: '#115e59', text: '#ffffff', group: 'event' },
-
-    'general_hololive': { bg: '#1d4ed8', text: '#ffffff', group: 'character' },
-    '0th_gen': { bg: '#2563eb', text: '#ffffff', group: 'character' },
-    'soraz': { bg: '#3b82f6', text: '#ffffff', group: 'character' },
-    'hoshimatic': { bg: '#1e40af', text: '#ffffff', group: 'character' },
-    'multiple_talents': { bg: '#2563eb', text: '#ffffff', group: 'character' },
-    'ankimo': { bg: '#ea580c', text: '#ffffff', group: 'character' },
-    'nunnun': { bg: '#f97316', text: '#0f172a', group: 'character' },
-    'a_chan': { bg: '#c2410c', text: '#ffffff', group: 'character' },
-
-    'purchase_bonus': { bg: '#d97706', text: '#ffffff', group: 'item' },
-    'signed_handwritten': { bg: '#b45309', text: '#ffffff', group: 'item' },
-    'signed_replicated': { bg: '#f59e0b', text: '#0f172a', group: 'item' },
-    'messages': { bg: '#d97706', text: '#ffffff', group: 'item' },
-    'cards_postcards': { bg: '#b45309', text: '#ffffff', group: 'item' },
-    'chekis': { bg: '#d97706', text: '#ffffff', group: 'item' },
-    'stickers': { bg: '#b45309', text: '#ffffff', group: 'item' },
-    'files': { bg: '#d97706', text: '#ffffff', group: 'item' },
-    'books': { bg: '#b45309', text: '#ffffff', group: 'item' },
-    'stationery': { bg: '#d97706', text: '#ffffff', group: 'item' },
-
-    'button_badges': { bg: '#0891b2', text: '#ffffff', group: 'item' },
-    'badges': { bg: '#0e7490', text: '#ffffff', group: 'item' },
-    'keyholders': { bg: '#0891b2', text: '#ffffff', group: 'item' },
-    'acrylic_stands': { bg: '#0e7490', text: '#ffffff', group: 'item' },
-    'acrylic_panels': { bg: '#0891b2', text: '#ffffff', group: 'item' },
-    'figures': { bg: '#0e7490', text: '#ffffff', group: 'item' },
-    'art': { bg: '#0891b2', text: '#ffffff', group: 'item' },
-    'shikishi_boards': { bg: '#0e7490', text: '#ffffff', group: 'item' },
-    'showcase_frames_stands': { bg: '#0891b2', text: '#ffffff', group: 'item' },
-
-    'clothings': { bg: '#4f46e5', text: '#ffffff', group: 'item' },
-    'clothing': { bg: '#4f46e5', text: '#ffffff', group: 'item' },
-    'hoodies': { bg: '#4338ca', text: '#ffffff', group: 'item' },
-    'shirts': { bg: '#4f46e5', text: '#ffffff', group: 'item' },
-    'happi_coat': { bg: '#4338ca', text: '#ffffff', group: 'item' },
-    'pants': { bg: '#4f46e5', text: '#ffffff', group: 'item' },
-    'socks': { bg: '#4338ca', text: '#ffffff', group: 'item' },
-    'shoes': { bg: '#4f46e5', text: '#ffffff', group: 'item' },
-    'caps_hats': { bg: '#4338ca', text: '#ffffff', group: 'item' },
-    'scarves': { bg: '#4f46e5', text: '#ffffff', group: 'item' },
-    'accessories': { bg: '#4338ca', text: '#ffffff', group: 'item' },
-    'perfume': { bg: '#4f46e5', text: '#ffffff', group: 'item' },
-    'phone_accessaries': { bg: '#6d28d9', text: '#ffffff', group: 'item' },
-
-    'bags_backpacks': { bg: '#be123c', text: '#ffffff', group: 'item' },
-    'shopping_bags': { bg: '#e11d48', text: '#ffffff', group: 'item' },
-    'pouches': { bg: '#be123c', text: '#ffffff', group: 'item' },
-    'cases_boxes': { bg: '#e11d48', text: '#ffffff', group: 'item' },
-
-    'cups_bottles': { bg: '#059669', text: '#ffffff', group: 'item' },
-    'food_and_drinks': { bg: '#047857', text: '#ffffff', group: 'item' },
-    'coasters': { bg: '#059669', text: '#ffffff', group: 'item' },
-    'tapestries': { bg: '#047857', text: '#ffffff', group: 'item' },
-    'posters': { bg: '#059669', text: '#ffffff', group: 'item' },
-    'towels': { bg: '#047857', text: '#ffffff', group: 'item' },
-    'blankets': { bg: '#059669', text: '#ffffff', group: 'item' },
-    'mats': { bg: '#047857', text: '#ffffff', group: 'item' },
-    'plushies': { bg: '#059669', text: '#ffffff', group: 'item' },
-    'cushions_body_pillows': { bg: '#047857', text: '#ffffff', group: 'item' },
-
-    'penlights': { bg: '#6d28d9', text: '#ffffff', group: 'item' },
-    'uchiwa_fans': { bg: '#5b21b6', text: '#ffffff', group: 'item' },
-    'gachas_kujis': { bg: '#6d28d9', text: '#ffffff', group: 'item' },
-    'tcg_related': { bg: '#5b21b6', text: '#ffffff', group: 'item' },
-    'voice_tracks': { bg: '#6d28d9', text: '#ffffff', group: 'item' },
-    'cd_dvd': { bg: '#5b21b6', text: '#ffffff', group: 'item' },
-    'blu_rays': { bg: '#6d28d9', text: '#ffffff', group: 'item' },
-    'disc_jacket': { bg: '#5b21b6', text: '#ffffff', group: 'item' },
-    'tickets': { bg: '#b45309', text: '#ffffff', group: 'item' },
-    'electronics': { bg: '#6d28d9', text: '#ffffff', group: 'item' },
-    'others': { bg: '#64748b', text: '#ffffff', group: 'item' }
-};
-
-const ALL_TAGS = [
-    'comiket', 'c95', 'c96', 'c97', 'c98', 'c99', 'c100', 'c101', 'c102', 'c103', 'c104', 'c105', 'c106', 'c107', 'c108',
-    'anniversary', '4th_anniversary', '5th_anniversary', '6th_anniversary', '7th_anniversary', '8th_anniversary', '9th_anniversary', '10th_anniversary',
-    'birthday', 'birthday_2019', 'birthday_2020', 'birthday_2021', 'birthday_2022', 'birthday_2023', 'birthday_2024', 'birthday_2025', 'birthday_2026',
-    'live',
-    'live_dream', 'live_parallel_time', 'live_role_play', 'live_milky_way', 'live_keep_shinin',
-    'live_starry_bloomin', 'live_dreams_in_motion', 'live_everyday_of_light', 'live_10',
-    'soraz_first_gravity', 'soraz_setsunateki',
-    'holo_fes',
-    'holo_fes_1', 'holo_fes_2', 'holo_fes_3', 'holo_fes_4', 'holo_fes_5', 'holo_fes_6', 'holo_fes_7', 'holo_fes_8',
-    'album_release', 'fanclub', 'watanuki',
-    'hololive_city_24', 'hololive_alt', 'error_hololive', 'earth',
-    'collab', 'overseas_only',
-
-    // Item Types
-    'purchase_bonus', 'signed_handwritten', 'signed_replicated', 'messages',
-    'cards_postcards', 'chekis', 'tickets',
-    'stationery', 'stickers', 'files', 'books',
-    'button_badges', 'badges', 'keyholders', 'acrylic_stands', 'acrylic_panels', 'figures', 'art', 'shikishi_boards', 'showcase_frames_stands',
-    'clothings', 'caps_hats', 'scarves', 'shirts', 'hoodies', 'happi_coat', 'pants', 'socks', 'shoes', 'accessories', 'towels', 'blankets', 'perfume',
-    'bags_backpacks', 'shopping_bags', 'pouches', 'cases_boxes',
-    'cups_bottles', 'food_and_drinks', 'coasters',
-    'tapestries', 'posters', 'mats', 'plushies', 'cushions_body_pillows',
-    'penlights', 'uchiwa_fans', 'tcg_related', 'voice_tracks', 'cd_dvd', 'blu_rays', 'disc_jacket',
-    'gachas_kujis', 'electronics', 'phone_accessaries', 'others',
-
-    'ankimo', 'nunnun', 'a_chan', '0th_gen', 'soraz', 'hoshimatic', 'multiple_talents', 'general_hololive'
-];
+const ALL_TAGS = Array.from(new Set([
+    ...Object.values(TAG_SUBGROUPS).flatMap(cfg => Array.isArray(cfg?.tags) ? cfg.tags : []),
+    ...Object.keys(TAG_DEFINITIONS)
+]));
 
 const goodsDict = {
     'en': {
@@ -407,7 +283,7 @@ const goodsDict = {
             mascots_staff: 'Mascots & Staff',
             talents_groups: 'Talents & Units',
             other: 'Other',
-            misc: 'Miscellaneous',
+            misc: 'Miscellaneous'
         },
         link: 'Link',
         filter_toggle: 'Filters',
@@ -434,7 +310,7 @@ const goodsDict = {
         not_available: '—',
         msrp_na_see_desc: 'N/A・See Descriptions',
         msrp_needs_confirmation: 'Needs confirmation',
-        rev_search_btn: '🖼️ Reverse Image Search',
+        rev_search_btn: '🖼️ Search with Image',
         rev_url_placeholder: 'Paste image URL...',
         rev_match_url_btn: 'Match URL',
         rev_clear_btn: '✕ Clear',
@@ -465,7 +341,6 @@ const goodsDict = {
             'c106': 'C106',
             'c107': 'C107',
             'c108': 'C108',
-
             'anniversary': 'Anniversary',
             '4th_anniversary': '4th Anniversary',
             '5th_anniversary': '5th Anniversary',
@@ -474,7 +349,6 @@ const goodsDict = {
             '8th_anniversary': '8th Anniversary',
             '9th_anniversary': '9th Anniversary',
             '10th_anniversary': '10th Anniversary',
-
             'birthday': 'Birthday',
             'birthday_2019': 'Birthday 2019',
             'birthday_2020': 'Birthday 2020',
@@ -484,7 +358,6 @@ const goodsDict = {
             'birthday_2024': 'Birthday 2024',
             'birthday_2025': 'Birthday 2025',
             'birthday_2026': 'Birthday 2026',
-
             'live': 'Live',
             'live_dream': '"Dream!"',
             'live_parallel_time': '"Parallel Time"',
@@ -497,7 +370,6 @@ const goodsDict = {
             'live_10': '10th Anniversary Party',
             'soraz_first_gravity': 'SorAZ "First Gravity"',
             'soraz_setsunateki': 'SorAZ "Setsunateki Chronicle"',
-
             'holo_fes': 'Holo Fes',
             'holo_fes_1': '1st Fes',
             'holo_fes_2': '2nd Fes',
@@ -507,7 +379,6 @@ const goodsDict = {
             'holo_fes_6': '6th Fes / Holo Expo 2025',
             'holo_fes_7': '7th Fes / Holo Expo 2026',
             'holo_fes_8': '8th Fes / Holo Expo 2027',
-
             'album_release': 'Album Release',
             'hololive_alt': 'Hololive Alternative',
             'error_hololive': 'Hololive ERROR',
@@ -517,7 +388,6 @@ const goodsDict = {
             'collab': 'Collab',
             'overseas_only': 'Overseas Only',
             'fanclub': 'Fanclub',
-
             'purchase_bonus': 'Purchase Bonus',
             'signed_handwritten': 'Handwritten Signature',
             'signed_replicated': 'Replicated Signature',
@@ -574,7 +444,6 @@ const goodsDict = {
             'phone_accessaries': 'Phone Accessories',
             'electronics': 'Electronics',
             'others': 'Others',
-
             'general_hololive': 'hololive',
             '0th_gen': '0th Gen',
             'ankimo': 'Ankimo',
@@ -585,7 +454,6 @@ const goodsDict = {
             'multiple_talents': 'Other Talents'
         }
     },
-
     'ja': {
         title: 'グッズディレクトリ',
         header_name: 'グッズ',
@@ -619,7 +487,7 @@ const goodsDict = {
             mascots_staff: 'マスコット・スタッフ',
             talents_groups: 'タレント・ユニット',
             other: 'その他',
-            misc: 'その他',
+            misc: 'その他'
         },
         link: 'リンク',
         filter_toggle: '絞り込み',
@@ -677,7 +545,6 @@ const goodsDict = {
             'c106': 'C106',
             'c107': 'C107',
             'c108': 'C108',
-
             'anniversary': '周年記念',
             '4th_anniversary': '4周年記念',
             '5th_anniversary': '5周年記念',
@@ -686,7 +553,6 @@ const goodsDict = {
             '8th_anniversary': '8周年記念',
             '9th_anniversary': '9周年記念',
             '10th_anniversary': '10周年記念',
-
             'birthday': '誕生日',
             'birthday_2019': '誕生日 2019',
             'birthday_2020': '誕生日 2020',
@@ -696,7 +562,6 @@ const goodsDict = {
             'birthday_2024': '誕生日 2024',
             'birthday_2025': '誕生日 2025',
             'birthday_2026': '誕生日 2026',
-
             'live': 'ライブ',
             'live_dream': '「Dream!」',
             'live_parallel_time': '「パラレルタイム」',
@@ -709,7 +574,6 @@ const goodsDict = {
             'live_10': '10th Anniversary Party',
             'soraz_first_gravity': 'SorAZ 「First Gravity」',
             'soraz_setsunateki': 'SorAZ 「刹那的クロニクル」',
-
             'holo_fes': 'Holo Fes',
             'holo_fes_1': '1st Fes',
             'holo_fes_2': '2nd Fes',
@@ -719,7 +583,6 @@ const goodsDict = {
             'holo_fes_6': '6th Fes / Holo Expo 2025',
             'holo_fes_7': '7th Fes / Holo Expo 2026',
             'holo_fes_8': '8th Fes / Holo Expo 2027',
-
             'album_release': 'アルバムリリース',
             'hololive_alt': 'Hololive Alternative',
             'error_hololive': 'Hololive ERROR',
@@ -729,7 +592,6 @@ const goodsDict = {
             'collab': 'コラボ',
             'overseas_only': '海外限定',
             'fanclub': 'ファンクラブ',
-
             'purchase_bonus': '特典',
             'signed_handwritten': '直筆サイン入り',
             'signed_replicated': '箔押し・複製サイン入り',
@@ -786,7 +648,6 @@ const goodsDict = {
             'phone_accessaries': 'スマホアクセサリー',
             'electronics': '家電・電子機器',
             'others': 'その他',
-
             'general_hololive': 'ホロライブ全体',
             '0th_gen': '0期生',
             'ankimo': 'あん肝',
@@ -797,7 +658,6 @@ const goodsDict = {
             'multiple_talents': '他のタレント'
         }
     },
-
     'zh': {
         title: '周邊目錄',
         header_name: '周邊',
@@ -888,7 +748,6 @@ const goodsDict = {
             'c106': 'C106',
             'c107': 'C107',
             'c108': 'C108',
-
             'anniversary': '週年紀念',
             '4th_anniversary': '4週年紀念',
             '5th_anniversary': '5週年紀念',
@@ -897,7 +756,6 @@ const goodsDict = {
             '8th_anniversary': '8週年紀念',
             '9th_anniversary': '9週年紀念',
             '10th_anniversary': '10週年紀念',
-
             'birthday': '生日',
             'birthday_2019': '生日 2019',
             'birthday_2020': '生日 2020',
@@ -907,7 +765,6 @@ const goodsDict = {
             'birthday_2024': '生日 2024',
             'birthday_2025': '生日 2025',
             'birthday_2026': '生日 2026',
-
             'live': 'Live',
             'live_dream': '「Dream!」',
             'live_parallel_time': '「Parallel Time」',
@@ -920,7 +777,6 @@ const goodsDict = {
             'live_10': '10th Anniversary Party',
             'soraz_first_gravity': 'SorAZ「First Gravity」',
             'soraz_setsunateki': 'SorAZ 「Setsunateki Chronicle」',
-
             'holo_fes': 'Holo Fes',
             'holo_fes_1': '1st Fes',
             'holo_fes_2': '2nd Fes',
@@ -930,7 +786,6 @@ const goodsDict = {
             'holo_fes_6': '6th Fes / Holo Expo 2025',
             'holo_fes_7': '7th Fes / Holo Expo 2026',
             'holo_fes_8': '8th Fes / Holo Expo 2027',
-
             'album_release': '專輯發售',
             'hololive_alt': 'Hololive Alternative',
             'error_hololive': 'Hololive ERROR',
@@ -940,7 +795,6 @@ const goodsDict = {
             'collab': '聯動',
             'overseas_only': '海外限定',
             'fanclub': 'Fanclub',
-
             'purchase_bonus': '特典',
             'signed_handwritten': '親筆簽名',
             'signed_replicated': '複製簽名',
@@ -997,7 +851,6 @@ const goodsDict = {
             'phone_accessaries': '手機配件',
             'electronics': '電子產品 / 家電',
             'others': '其他',
-
             'general_hololive': 'Hololive整體',
             '0th_gen': '0期生',
             'ankimo': 'Ankimo',
