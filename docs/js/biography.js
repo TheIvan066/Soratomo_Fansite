@@ -1,1016 +1,1061 @@
 (function () {
-  const jsonPath = '../data/biography.json';
+  const JSON_URL = '/data/biography.json';
+  const STORAGE_KEY = 'soratomo_lang';
+  const DEBUT_TS = new Date(2017, 8, 7).getTime(); // Sept 7, 2017
 
-  const translations = {
+  const UI_DICT = {
     en: {
-      title: "Biography Directory",
-      searchPlaceholder: "Search events, tags, dates (EN/JA/ZH)...",
-      allTags: "All Tags",
-      newest: "Newest First",
-      oldest: "Oldest First",
-      timelineView: "Timeline",
-      gridView: "Grid",
-      noEvents: "No matching events found.",
-      sources: "Sources:",
-      watchOnYouTube: "Watch on YouTube",
-      smode_any: "Match Any",
-      smode_all: "Match All",
-      smode_exclude: "Exclude Selected",
-      mode: "Filter Mode",
-      events: "Event",
-      tagsLabel: "Tags",
-      fromDate: "From:",
-      toDate: "To:",
-      clearDates: "Clear Dates",
+      title: 'Biography Directory',
+      subtitle: '',
+      searchPlaceholder: 'Search events, tags, dates... (use !term to exclude)',
+      caseSensitive: 'Case Sensitive',
+      milestonesOnly: '★ Milestones Only',
+      viewTimeline: 'Timeline',
+      viewTable: 'Detailed List',
+      sortNewest: 'Newest First',
+      sortOldest: 'Oldest First',
+      modeLabel: 'Filter Mode',
+      smode_any: 'Match Any',
+      smode_all: 'Match All',
+      smode_exclude: 'Exclude',
+      dateFrom: 'From',
+      dateTo: 'To',
+      clearDates: 'Clear',
+      resetAll: 'Reset All',
+      filtersToggle: 'Filters',
+      noEvents: 'No matching events found.',
+      sources: 'Sources',
+      tagsLabel: 'Tags',
+      closeModal: 'Close',
+      watchOnYouTube: 'Watch on YouTube',
+      preDebutShow: 'Pre-debut ({n})',
+      preDebutHide: 'Hide pre-debut ({n})',
       tags: {
-        "fansite": "Fan Site",
-        "board_game": "Board Game",
-        "mapping": "GIS Mapping",
-        "development": "Development",
-        "music": "Music",
-        "literature": "Literature",
-        "release": "Release",
-        "project": "Project",
-        "milestone": "Milestone",
-        "database": "Database",
-        "python": "Python",
-        "qgis": "QGIS",
-        "mahjong": "Mahjong"
+        milestone: 'Milestone',
+        life: 'Life',
+        debut: 'Debut',
+        stream: 'Stream',
+        model: 'Model',
+        cover: 'Cover',
+        release: 'Release',
+        live: 'Live',
+        collab: 'Collab',
+        media: 'Media',
+        event: 'Event',
+        award: 'Award',
+        fansite: 'Fan Site',
+        board_game: 'Board Game',
+        mapping: 'GIS Mapping',
+        development: 'Development',
+        music: 'Music',
+        literature: 'Literature',
+        project: 'Project',
+        database: 'Database',
+        python: 'Python',
+        qgis: 'QGIS',
+        mahjong: 'Mahjong'
       }
     },
     ja: {
-      title: "バイオグラフィディレクトリ",
-      searchPlaceholder: "イベント、タグ、日付を検索 (EN/JA/ZH)...",
-      allTags: "すべてのタグ",
-      newest: "新しい順",
-      oldest: "古い順",
-      timelineView: "タイムライン",
-      gridView: "グリッド",
-      noEvents: "一致するイベントが見つかりませんでした。",
-      sources: "ソース:",
-      watchOnYouTube: "YouTubeで見る",
-      smode_any: "いずれか一致",
-      smode_all: "すべて一致",
-      smode_exclude: "選択済みを除外",
-      mode: "検索モード",
-      events: "イベント",
-      tagsLabel: "タグ",
-      fromDate: "開始日:",
-      toDate: "終了日:",
-      clearDates: "日付クリア",
+      title: 'バイオグラフィディレクトリ',
+      subtitle: '',
+      searchPlaceholder: 'イベント、タグ、日付を検索（「!」で除外）',
+      caseSensitive: '大小文字区別',
+      milestonesOnly: '★ マイルストーンのみ',
+      viewTimeline: 'タイムライン',
+      viewTable: '詳細リスト',
+      sortNewest: '新しい順',
+      sortOldest: '古い順',
+      modeLabel: '検索モード',
+      smode_any: 'いずれか一致',
+      smode_all: 'すべて一致',
+      smode_exclude: '除外',
+      dateFrom: '開始',
+      dateTo: '終了',
+      clearDates: 'クリア',
+      resetAll: 'すべてリセット',
+      filtersToggle: '絞り込み',
+      noEvents: '一致するイベントが見つかりませんでした。',
+      sources: '出典・リンク',
+      tagsLabel: 'タグ',
+      closeModal: '閉じる',
+      watchOnYouTube: 'YouTubeで見る',
+      preDebutShow: 'デビュー前 ({n})',
+      preDebutHide: 'デビュー前を隠す ({n})',
       tags: {
-        "fansite": "ファンサイト",
-        "board_game": "ボードゲーム",
-        "mapping": "GISマッピング",
-        "development": "開発",
-        "music": "音楽",
-        "literature": "文学",
-        "release": "リリース",
-        "project": "プロジェクト",
-        "milestone": "マイルストーン",
-        "database": "データベース",
-        "python": "Python",
-        "qgis": "QGIS",
-        "mahjong": "麻雀"
+        milestone: 'マイルストーン',
+        life: 'ライフ',
+        debut: 'デビュー',
+        stream: '配信',
+        model: 'モデル',
+        cover: 'カバー',
+        release: 'リリース',
+        live: 'ライブ',
+        collab: 'コラボ',
+        media: 'メディア',
+        event: 'イベント',
+        award: '受賞',
+        fansite: 'ファンサイト',
+        board_game: 'ボードゲーム',
+        mapping: 'GISマッピング',
+        development: '開発',
+        music: '音楽',
+        literature: '文学',
+        project: 'プロジェクト',
+        database: 'データベース',
+        python: 'Python',
+        qgis: 'QGIS',
+        mahjong: '麻雀'
       }
     },
     zh: {
-      title: "傳記目錄",
-      searchPlaceholder: "搜尋事件、標籤、日期 (EN/JA/ZH)...",
-      allTags: "所有標籤",
-      newest: "最新優先",
-      oldest: "最舊優先",
-      timelineView: "時間軸",
-      gridView: "網格",
-      noEvents: "找不到符合條件的事件。",
-      sources: "相關來源：",
-      watchOnYouTube: "在 YouTube 上觀看",
-      smode_any: "符合任一",
-      smode_all: "符合全部",
-      smode_exclude: "排除所選",
-      mode: "捜尋模式",
-      events: "活動",
-      tagsLabel: "標籤",
-      fromDate: "從:",
-      toDate: "到:",
-      clearDates: "清除日期",
+      title: '傳記目錄',
+      subtitle: '',
+      searchPlaceholder: '搜尋事件、標籤、日期（使用「!」可排除）',
+      caseSensitive: '區分大小寫',
+      milestonesOnly: '★ 僅顯示里程碑',
+      viewTimeline: '時間軸',
+      viewTable: '詳細列表',
+      sortNewest: '新到舊',
+      sortOldest: '舊到新',
+      modeLabel: '搜尋模式',
+      smode_any: '符合任一',
+      smode_all: '符合全部',
+      smode_exclude: '排除所選',
+      dateFrom: '由',
+      dateTo: '至',
+      clearDates: '清除',
+      resetAll: '全部重設',
+      filtersToggle: '篩選',
+      noEvents: '找不到符合條件的事件。',
+      sources: '相關來源',
+      tagsLabel: '標籤',
+      closeModal: '關閉',
+      watchOnYouTube: '在 YouTube 上觀看',
+      preDebutShow: '出道前 ({n})',
+      preDebutHide: '隱藏出道前 ({n})',
       tags: {
-        "fansite": "粉絲網站",
-        "board_game": "桌上遊戲",
-        "mapping": "GIS地圖",
-        "development": "開發",
-        "music": "音樂",
-        "literature": "文學",
-        "release": "發布",
-        "project": "專案",
-        "milestone": "里程碑",
-        "database": "資料庫",
-        "python": "Python",
-        "qgis": "QGIS",
-        "mahjong": "麻雀"
+        milestone: '里程碑',
+        life: '生活',
+        debut: '出道',
+        stream: '直播',
+        model: '模組',
+        cover: '翻唱',
+        release: '發布',
+        live: 'Live',
+        collab: '聯動',
+        media: '媒體',
+        event: '活動',
+        award: '獎項',
+        fansite: '粉絲網站',
+        board_game: '桌上遊戲',
+        mapping: 'GIS地圖',
+        development: '開發',
+        music: '音樂',
+        literature: '文學',
+        project: '專案',
+        database: '資料庫',
+        python: 'Python',
+        qgis: 'QGIS',
+        mahjong: '麻雀'
       }
     }
   };
 
   const BIO_TAG_COLORS = {
-    "fansite": { bg: '#e0dfff', text: '#000000' },
-    "board_game": { bg: '#475569', text: '#ffffff' },
-    "mapping": { bg: '#2dd4bf', text: '#000000' },
-    "development": { bg: '#818cf8', text: '#ffffff' },
-    "music": { bg: '#a78bfa', text: '#ffffff' },
-    "literature": { bg: '#f59e0b', text: '#000000' },
-    "release": { bg: '#9926ff', text: '#ffffff' },
-    "project": { bg: '#38bdf8', text: '#000000' },
-    "milestone": { bg: '#ff3391', text: '#ffffff' },
-    "database": { bg: '#60a5fa', text: '#000000' },
-    "python": { bg: '#3776ab', text: '#ffffff' },
-    "qgis": { bg: '#589632', text: '#ffffff' },
-    "mahjong": { bg: '#10b981', text: '#ffffff' }
+    milestone: { bg: '#ec4899', text: '#ffffff' },
+    life: { bg: '#14b8a6', text: '#0f172a' },
+    debut: { bg: '#f43f5e', text: '#ffffff' },
+    stream: { bg: '#3b82f6', text: '#ffffff' },
+    model: { bg: '#8b5cf6', text: '#ffffff' },
+    cover: { bg: '#f59e0b', text: '#0f172a' },
+    release: { bg: '#7c3aed', text: '#ffffff' },
+    live: { bg: '#6366f1', text: '#ffffff' },
+    collab: { bg: '#0d9488', text: '#ffffff' },
+    media: { bg: '#0284c7', text: '#ffffff' },
+    event: { bg: '#06b6d4', text: '#0f172a' },
+    award: { bg: '#eab308', text: '#0f172a' },
+    fansite: { bg: '#e0dfff', text: '#0f172a' },
+    board_game: { bg: '#475569', text: '#ffffff' },
+    mapping: { bg: '#2dd4bf', text: '#0f172a' },
+    development: { bg: '#818cf8', text: '#0f172a' },
+    music: { bg: '#a78bfa', text: '#0f172a' },
+    literature: { bg: '#f59e0b', text: '#0f172a' },
+    project: { bg: '#38bdf8', text: '#0f172a' },
+    database: { bg: '#60a5fa', text: '#0f172a' },
+    python: { bg: '#3776ab', text: '#ffffff' },
+    qgis: { bg: '#589632', text: '#ffffff' },
+    mahjong: { bg: '#10b981', text: '#0f172a' }
   };
 
-  function getTagConfig(tag) {
-    const t = tag.trim().toLowerCase();
-    return BIO_TAG_COLORS[t] || { bg: '#94a3b8', text: '#000000' };
+  let state = {
+    lang: ['en', 'ja', 'zh'].includes(localStorage.getItem(STORAGE_KEY))
+      ? localStorage.getItem(STORAGE_KEY)
+      : 'en',
+    view: 'timeline',
+    sort: 'oldest',
+    searchMode: 'ANY',
+    searchQuery: '',
+    caseSensitive: false,
+    milestonesOnly: true,
+    preDebutExpanded: false,
+    dateFrom: '',
+    dateTo: '',
+    selectedTags: new Set(),
+    isFilterDrawerOpen: false,
+    activeYear: null,
+    activeModalEvent: null,
+    events: [],
+    allTags: new Set()
+  };
+
+  let bootInFlight = false;
+
+  function t(key, vars = {}) {
+    const dict = UI_DICT[state.lang] || UI_DICT.en;
+    let str = dict[key] ?? UI_DICT.en[key] ?? key;
+    Object.entries(vars).forEach(([k, v]) => {
+      str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v));
+    });
+    return str;
   }
 
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function stripHtml(html) {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = String(html || '');
+    return (tmp.textContent || tmp.innerText || '').trim();
+  }
+
+  function getTagConfig(tag) {
+    const key = String(tag || '').trim().toLowerCase();
+    return BIO_TAG_COLORS[key] || { bg: '#64748b', text: '#ffffff' };
+  }
+
+  function getLocalizedTag(tag) {
+    const key = String(tag || '').trim().toLowerCase();
+    return UI_DICT[state.lang]?.tags?.[key] || UI_DICT.en?.tags?.[key] || tag;
+  }
+
+  // Checks ja/jp and zh/zh-tw/zh-hant/zh-cn to handle variant JSON language keys
   function getLocalizedText(field) {
     if (!field) return '';
     if (typeof field === 'string') return field;
     if (typeof field === 'object') {
-      return field[currentLang] || field['en'] || field['ja'] || field['zh'] || Object.values(field)[0] || '';
+      const lang = state.lang;
+      if (lang === 'ja') {
+        const v = field.ja || field.jp || field.JA || field.JP;
+        if (v) return v;
+      } else if (lang === 'zh') {
+        const v = field.zh || field['zh-tw'] || field['zh-TW'] || field['zh-hant'] || field['zh-Hant'] || field['zh-cn'] || field.ZH;
+        if (v) return v;
+      } else if (field[lang]) {
+        return field[lang];
+      }
+      return field.en || field.EN || field.ja || field.jp || field.zh || Object.values(field)[0] || '';
     }
     return '';
   }
 
-  function getSearchableText(field) {
-    if (!field) return '';
-    if (typeof field === 'string') return field.toLowerCase();
-    if (typeof field === 'object') {
-      return Object.values(field).map(v => (v || '')).join(' ').toLowerCase();
+  function getEventExcerpt(ev) {
+    if (Array.isArray(ev.content)) {
+      const textBlock = ev.content.find(b => b.type === 'text');
+      if (textBlock) return stripHtml(getLocalizedText(textBlock));
     }
-    return '';
+    return stripHtml(getLocalizedText(ev.description || ev.mainDescription));
   }
 
-  function parseMediaStyling(mediaObj, defaultAlt) {
-    let url = '';
-    let alt = defaultAlt;
-    let style = '';
-    let wrapperStyle = '';
-    let size = 'small'; // Defaults to small
-
-    if (typeof mediaObj === 'string') {
-      url = mediaObj;
-    } else if (typeof mediaObj === 'object' && mediaObj !== null) {
-      url = mediaObj.url || '';
-      alt = mediaObj.alt || defaultAlt;
-      if (mediaObj.size !== undefined) {
-        size = mediaObj.size;
-      }
-
-      let customStyle = '';
-      if (mediaObj.width) customStyle += `width: ${mediaObj.width}; `;
-      if (mediaObj.height) customStyle += `height: ${mediaObj.height}; `;
-      if (mediaObj.maxWidth) customStyle += `max-width: ${mediaObj.maxWidth}; `;
-      if (mediaObj.maxHeight) customStyle += `max-height: ${mediaObj.maxHeight}; `;
-
-      if (size === 'small') {
-        customStyle += `max-width: 260px; width: 100%; `;
-      } else if (size === 'medium') {
-        customStyle += `max-width: 480px; width: 100%; `;
-      } else if (size === 'large') {
-        customStyle += `max-width: 750px; width: 100%; `;
-      } else if (size === 'full' || size === 'none') {
-        customStyle += `width: 100%; `;
-      } else if (size) {
-        customStyle += `max-width: ${size}; width: 100%; `;
-      }
-
-      if (mediaObj.style) customStyle += mediaObj.style;
-      style = customStyle;
-
-      if (mediaObj.align === 'center') {
-        wrapperStyle = 'text-align: center; margin-left: auto; margin-right: auto;';
-      } else if (mediaObj.align === 'right') {
-        wrapperStyle = 'text-align: right; margin-left: auto; margin-right: 0;';
-      } else {
-        wrapperStyle = 'text-align: left; margin-left: 0; margin-right: auto;';
-      }
+  function parseEventDate(ev) {
+    const raw = String(ev?.date || '').trim().replace(/[./]/g, '-');
+    if (!raw) return { year: 'Unknown', ts: 0, display: 'TBD' };
+    const m = raw.match(/^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?$/);
+    if (m) {
+      const y = Number(m[1]);
+      const mo = m[2] ? Number(m[2]) : 1;
+      const d = m[3] ? Number(m[3]) : 1;
+      const ts = new Date(y, mo - 1, d).getTime();
+      let display = raw;
+      if (ev.precision === 'year' || !m[2]) display = `${m[1]}`;
+      else if (ev.precision === 'month' || !m[3]) display = `${m[1]}-${String(mo).padStart(2, '0')}`;
+      else display = `${m[1]}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      return { year: String(y), ts, display };
     }
+    const parsed = Date.parse(raw);
+    const dt = Number.isNaN(parsed) ? null : new Date(parsed);
+    return {
+      year: dt ? String(dt.getFullYear()) : 'Unknown',
+      ts: dt ? dt.getTime() : 0,
+      display: raw
+    };
+  }
 
-    if (!style.includes('max-width') && !style.includes('width') && size !== 'full' && size !== 'none') {
-      style += 'max-width: 260px; width: 100%;';
-    }
+  function isMilestone(ev) {
+    if (ev.milestone === true) return true;
+    return Array.isArray(ev.tags) && ev.tags.some(tag => String(tag).toLowerCase() === 'milestone');
+  }
 
-    return { url, alt, style, wrapperStyle };
+  function isPreDebut(dateMeta) {
+    return dateMeta.ts > 0 && dateMeta.ts < DEBUT_TS;
+  }
+
+  function getEventAccent(ev) {
+    if (isMilestone(ev)) return '#ec4899';
+    const firstTag = (ev.tags || [])[0];
+    return firstTag ? getTagConfig(firstTag).bg : '#38bdf8';
   }
 
   function getYouTubeEmbedUrl(url) {
     if (!url) return '';
     if (url.includes('/embed/')) return url;
     let videoId = '';
-    if (url.includes('youtu.be/')) {
-      videoId = url.split('youtu.be/')[1].split('?')[0];
-    } else if (url.includes('watch?v=')) {
-      videoId = url.split('watch?v=')[1].split('&')[0];
-    }
+    if (url.includes('youtu.be/')) videoId = url.split('youtu.be/')[1].split('?')[0];
+    else if (url.includes('watch?v=')) videoId = url.split('watch?v=')[1].split('&')[0];
     return videoId ? `https://www.youtube.com/embed/${videoId}` : url;
   }
 
   function isYouTubeUrl(url) {
-    return url.includes('youtube.com') || url.includes('youtu.be');
+    return typeof url === 'string' && (url.includes('youtube.com') || url.includes('youtu.be'));
   }
 
-  let currentLang = localStorage.getItem('soratomo_lang') || 'en';
-  let currentView = 'timeline';
-  let currentSort = 'newest';
-  let searchMode = 'ANY';
-  let selectedFilterTags = new Set();
-  let searchQuery = '';
-  let startDateFilter = '';
-  let endDateFilter = '';
-  let eventsData = [];
-  let allAvailableTags = new Set();
-
-  function getLocalizedTag(tag) {
-    const cleanTag = tag.trim().toLowerCase();
-    return translations[currentLang].tags[cleanTag] || tag;
+  function buildEventBodyHtml(ev, title) {
+    let bodyHtml = '';
+    if (Array.isArray(ev.content)) {
+      bodyHtml = ev.content.map(block => {
+        if (block.type === 'text') return `<div class="bio-content-block">${getLocalizedText(block)}</div>`;
+        if (block.type === 'image' && block.url) {
+          return `<div class="bio-content-block"><img src="${escapeHtml(block.url)}" alt="${escapeHtml(block.alt || title)}" loading="lazy"></div>`;
+        }
+        if (block.type === 'video' && block.url) {
+          if (isYouTubeUrl(block.url)) {
+            return `
+              <div class="bio-content-block">
+                <div class="bio-video-wrap"><iframe src="${escapeHtml(getYouTubeEmbedUrl(block.url))}" allowfullscreen></iframe></div>
+                <div style="margin-top:0.4rem;"><a class="bio-source-link" href="${escapeHtml(block.url)}" target="_blank" rel="noopener noreferrer">▶ ${escapeHtml(t('watchOnYouTube'))} ↗</a></div>
+              </div>
+            `;
+          }
+          return `<div class="bio-content-block"><video controls preload="metadata" style="width:100%;border-radius:0.5rem;border:1px solid #334155;"><source src="${escapeHtml(block.url)}" type="video/mp4"></video></div>`;
+        }
+        return '';
+      }).join('');
+    } else {
+      const imgs = ev.images || (ev.image ? [ev.image] : []);
+      imgs.forEach(img => {
+        const url = typeof img === 'string' ? img : img?.url;
+        if (url) bodyHtml += `<div class="bio-content-block"><img src="${escapeHtml(url)}" alt="${escapeHtml(title)}" loading="lazy"></div>`;
+      });
+      const vids = ev.videos || (ev.video ? [ev.video] : []);
+      vids.forEach(vid => {
+        const url = typeof vid === 'string' ? vid : vid?.url;
+        if (!url) return;
+        if (isYouTubeUrl(url)) {
+          bodyHtml += `
+            <div class="bio-content-block">
+              <div class="bio-video-wrap"><iframe src="${escapeHtml(getYouTubeEmbedUrl(url))}" allowfullscreen></iframe></div>
+              <div style="margin-top:0.4rem;"><a class="bio-source-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">▶ ${escapeHtml(t('watchOnYouTube'))} ↗</a></div>
+            </div>
+          `;
+        } else {
+          bodyHtml += `<div class="bio-content-block"><video controls preload="metadata" style="width:100%;border-radius:0.5rem;border:1px solid #334155;"><source src="${escapeHtml(url)}" type="video/mp4"></video></div>`;
+        }
+      });
+      const desc = getLocalizedText(ev.description || ev.mainDescription);
+      if (desc) bodyHtml += `<div class="bio-content-block">${desc}</div>`;
+    }
+    return bodyHtml;
   }
 
-  async function init() {
-    const container = document.getElementById('biography-app');
-    if (!container) return;
+  function buildSourcesHtml(ev) {
+    if (!Array.isArray(ev.sources) || ev.sources.length === 0) return '';
+    return `<span style="font-size:0.75rem;font-weight:700;color:#94a3b8;">${escapeHtml(t('sources'))}:</span>` +
+      ev.sources.map(s => `<a class="bio-source-link" href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">🔗 ${escapeHtml(getLocalizedText(s.label) || s.url)} ↗</a>`).join('');
+  }
 
-    container.innerHTML = `
-      <style>
-        .bio-wrapper { 
-          width: 100%;
-          background-color: #111827;
-          border: 1px solid #1f2937;
-          border-radius: 0.75rem;
-          padding: 1.5rem;
-          color: #e5e7eb;
-          font-family: ui-sans-serif, system-ui, sans-serif;
-          box-sizing: border-box;
-          display: block;
-          margin: 1rem 0;
-        }
+  function injectStyles() {
+    if (document.getElementById('bio-h-styles')) return;
+    const style = document.createElement('style');
+    style.id = 'bio-h-styles';
+    style.textContent = `
+      #biography-app { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; color: #f8fafc; font-family: ui-sans-serif, system-ui, sans-serif; }
+      .bio-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.65rem; }
+      .bio-title { margin: 0; font-size: 1.5rem; font-weight: 800; color: #f8fafc; line-height: 1.25; }
+      .bio-subtitle { margin: 0.2rem 0 0; font-size: 0.82rem; color: #94a3b8; }
 
-        .bio-sticky-header {
-          position: sticky;
-          top: 0;
-          background-color: #111827;
-          z-index: 30;
-          padding: 0.75rem 0;
-          margin-bottom: 1rem;
-          border-bottom: 1px solid #374151;
-          box-shadow: 0 4px 6px -2px rgba(0, 0, 0, 0.4);
-          transition: all 0.25s ease-in-out;
-          cursor: pointer;
-        }
+      /* Segmented Toggle Groups (Language & View Switch) */
+      .bio-lang-group, .bio-view-switch { display: inline-flex; align-items: center; gap: 0.2rem; background: rgba(15, 23, 42, 0.9); border: 1px solid #475569; border-radius: 0.45rem; padding: 0.2rem; }
+      .bio-lang-btn, .bio-switch-btn { border: none; border-radius: 0.3rem; padding: 0.3rem 0.72rem; font-size: 0.76rem; font-weight: 800; cursor: pointer; background: transparent; color: #cbd5e1; white-space: nowrap; transition: background-color 0.15s ease, color 0.15s ease; }
+      .bio-lang-btn:hover, .bio-switch-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+      .bio-lang-btn.is-active, .bio-switch-btn.is-active { background: #ffffff; color: #0f172a; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
 
-        .bio-sticky-header.scrolled {
-          top: 1.5rem;
-          border-radius: 0.5rem;
-          border: 1px solid #374151;
-          padding: 0.4rem 0.75rem;
-          background-color: rgba(17, 24, 39, 0.95);
-          backdrop-filter: blur(8px);
-        }
-        .bio-sticky-header.scrolled .bio-header-row {
-          margin-bottom: 0.4rem;
-        }
-        .bio-sticky-header.scrolled .bio-title-heading {
-          font-size: 1.3rem;
-        }
-        .bio-sticky-header.scrolled .bio-controls {
-          padding: 0.4rem;
-          margin-bottom: 0;
-          background: transparent;
-          border: none;
-        }
-        .bio-sticky-header.scrolled .bio-date-range-row,
-        .bio-sticky-header.scrolled .filter-mode-container {
-          display: none;
-        }
+      .bio-sticky-bar { position: sticky; top: 3.1rem; z-index: 25; background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(8px); border: 1px solid #374151; border-radius: 0.5rem; padding: 0.55rem 0.75rem; margin-bottom: 0.85rem; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); }
+      .bio-search-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+      .bio-search-input { flex: 1 1 200px; min-width: 140px; padding: 0.36rem 0.65rem; border-radius: 0.375rem; border: 1px solid #4b5563; background: #0f172a; color: #f8fafc; font-size: 0.8rem; outline: none; box-sizing: border-box; }
+      .bio-search-input:focus { border-color: #60a5fa; }
+      .bio-btn { padding: 0.3rem 0.6rem; border-radius: 0.375rem; font-size: 0.75rem; font-weight: 700; cursor: pointer; border: 1px solid #4b5563; background: #1e293b; color: #e2e8f0; white-space: nowrap; transition: background-color 0.15s ease, border-color 0.15s ease; }
+      .bio-btn:hover { background: #334155; color: #ffffff; }
+      .bio-btn.is-active { background: #ffffff; color: #000000; border-color: #ffffff; }
+      .bio-btn.is-milestone.is-active { background: #ec4899; color: #ffffff; border-color: #f472b6; }
+      .bio-btn.is-danger { background: #991b1b; color: #ffffff; border-color: #dc2626; }
+      .bio-select { padding: 0.3rem 0.5rem; border-radius: 0.375rem; border: 1px solid #4b5563; background: #1e293b; color: #f8fafc; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
 
-        .bio-sticky-header.scrolled.expanded {
-          padding: 0.75rem 1rem;
-        }
-        .bio-sticky-header.scrolled.expanded .bio-controls {
-          padding: 0.75rem;
-          background: #0b0f19;
-          border: 1px solid #374151;
-          gap: 0.6rem;
-        }
-        .bio-sticky-header.scrolled.expanded .bio-date-range-row,
-        .bio-sticky-header.scrolled.expanded .filter-mode-container {
-          display: flex;
-        }
+      .bio-filter-drawer { margin-top: 0.55rem; padding-top: 0.55rem; border-top: 1px solid #334155; display: flex; flex-direction: column; gap: 0.55rem; }
+      .bio-filter-drawer.is-hidden { display: none; }
+      .bio-drawer-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.75rem; color: #cbd5e1; }
+      .bio-date-group, .bio-mode-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.32rem; }
+      .bio-date-input { padding: 0.22rem 0.45rem; border-radius: 0.3rem; border: 1px solid #4b5563; background: #0f172a; color: #f8fafc; font-size: 0.74rem; color-scheme: dark; }
+      .bio-tag-cloud { display: flex; flex-wrap: wrap; gap: 0.32rem; }
+      .bio-tag-btn { border-radius: 0.25rem; padding: 0.2rem 0.48rem; font-size: 0.72rem; font-weight: 700; cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.14); white-space: nowrap; }
+      .bio-tag-btn.is-selected { border: 2px solid #ffffff; }
 
-        .bio-header-row {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          flex-wrap: wrap;
-          gap: 1rem;
-          margin-bottom: 1rem;
-          transition: margin 0.25s ease;
-        }
-        .bio-title-heading {
-          font-size: 2.2rem;
-          font-weight: 900;
-          color: #ffffff;
-          margin: 0;
-          transition: font-size 0.25s ease;
-        }
-        
-        .bio-lang-switch {
-          display: inline-flex;
-          background: #0b0f19;
-          border: 1px solid #374151;
-          border-radius: 0.5rem;
-          padding: 3px;
-          gap: 2px;
-        }
-        .bio-lang-btn {
-          background: transparent;
-          border: none;
-          color: #9ca3af;
-          padding: 0.4rem 0.8rem;
-          border-radius: 0.35rem;
-          font-size: 0.85rem;
-          font-weight: 700;
-          cursor: pointer;
-          transition: all 0.2s ease;
-        }
-        .bio-lang-btn:hover {
-          color: #ffffff;
-        }
-        .bio-lang-btn.active {
-          background: #ffffff;
-          color: #000000;
-          box-shadow: 0 2px 4px rgba(0,0,0,0.3);
-        }
+      .bio-year-pills { display: flex; gap: 0.32rem; overflow-x: auto; padding-top: 0.45rem; margin-top: 0.45rem; border-top: 1px dashed #334155; scrollbar-width: thin; }
+      .bio-year-pill { border: 1px solid #475569; background: #1e293b; color: #cbd5e1; border-radius: 999px; padding: 0.16rem 0.6rem; font-size: 0.72rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background-color 0.15s ease, color 0.15s ease; }
+      .bio-year-pill:hover { border-color: #38bdf8; color: #f8fafc; }
+      .bio-year-pill.is-active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
 
-        .bio-controls { 
-          background: #0b0f19; 
-          padding: 0.85rem 1rem 0.6rem 1rem; 
-          border-radius: 0.5rem; 
-          border: 1px solid #374151; 
-          margin-bottom: 0.5rem;
-          display: flex;
-          flex-direction: column;
-          gap: 0.6rem;
-          transition: all 0.25s ease;
-        }
-        .bio-controls-row {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 1rem;
-          align-items: center;
-          justify-content: space-between;
-        }
-        .bio-search-bar { 
-          flex: 1; 
-          min-width: 180px; 
-          max-width: 100%;
-          padding: 0.5rem 0.75rem; 
-          border-radius: 0.5rem; 
-          border: 1px solid #374151; 
-          background: #030712; 
-          color: #f3f4f6; 
-          font-size: 0.9rem; 
-          transition: all 0.25s ease;
-        }
-        .bio-search-bar::placeholder { color: #6b7280; }
-        
-        .bio-select, .bio-btn, .bio-date-input { 
-          padding: 0.4rem 0.6rem; 
-          border-radius: 0.5rem; 
-          border: 1px solid #374151; 
-          background: #030712; 
-          color: #d1d5db; 
-          cursor: pointer; 
-          font-size: 0.85rem; 
-          font-weight: 700;
-          transition: background 0.2s;
-        }
-        .bio-date-input { cursor: text; color-scheme: dark; }
-        .bio-select:hover, .bio-btn:hover {
-          background: #1f2937;
-          color: #ffffff;
-        }
-        .bio-btn.active { 
-          background: #ffffff; 
-          color: #000000; 
-          border-color: #374151; 
-        }
-        .bio-toolbar-group { 
-          display: flex; 
-          gap: 0.5rem; 
-          align-items: center; 
-          flex-wrap: wrap; 
-        }
+      /* Horizontal Timeline Shell */
+      .bio-htl-shell { position: relative; border: 1px solid #334155; border-radius: 0.65rem; background: #0f172a; overflow: hidden; }
+      .bio-htl-nav-btn { position: absolute; top: 50%; transform: translateY(-50%); z-index: 12; width: 34px; height: 52px; border-radius: 0.45rem; border: 1px solid #475569; background: rgba(15, 23, 42, 0.88); color: #f8fafc; font-size: 1.25rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45); }
+      .bio-htl-nav-btn:hover { background: #2563eb; border-color: #60a5fa; }
+      .bio-htl-nav-btn.prev { left: 8px; }
+      .bio-htl-nav-btn.next { right: 8px; }
 
-        .bio-date-range-row {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 1rem;
-          align-items: center;
-          padding-top: 0.4rem;
-          border-top: 1px solid #374151;
-          font-size: 0.85rem;
-          font-weight: 700;
-          color: #9ca3af;
-        }
-        .bio-date-field {
-          display: flex;
-          align-items: center;
-          gap: 0.5rem;
-        }
+      .bio-htl-scroller { overflow-x: auto; overflow-y: hidden; padding: 1.5rem 3.5rem; scroll-behavior: smooth; scrollbar-color: #475569 #0f172a; scrollbar-width: thin; }
+      .bio-htl-scroller::-webkit-scrollbar { height: 8px; }
+      .bio-htl-scroller::-webkit-scrollbar-track { background: #0f172a; }
+      .bio-htl-scroller::-webkit-scrollbar-thumb { background: #475569; border-radius: 999px; }
 
-        .filter-mode-container {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-          flex-wrap: wrap;
-          font-size: 0.85rem;
-          font-weight: 700;
-          color: #9ca3af;
-        }
-        .mode-button-group {
-          display: inline-flex;
-          background: #030712;
-          border: 1px solid #374151;
-          border-radius: 0.5rem;
-          padding: 3px;
-          gap: 2px;
-        }
-        .mode-btn {
-          background: transparent;
-          border: none;
-          color: #9ca3af;
-          padding: 0.4rem 0.6rem;
-          border-radius: 0.35rem;
-          font-size: 0.8rem;
-          font-weight: 700;
-          cursor: pointer;
-          transition: all 0.2s;
-        }
-        .mode-btn:hover {
-          color: #ffffff;
-        }
-        .mode-btn.active {
-          background: #ffffff;
-          color: #000000;
-        }
+      .bio-htl-track { position: relative; display: flex; align-items: center; min-height: 600px; width: max-content; padding-left: 1rem; padding-right: 3.5rem; }
+      .bio-htl-spine { position: absolute; left: 0; right: 16px; top: 50%; height: 2px; background: linear-gradient(90deg, #475569, #60a5fa, #475569); transform: translateY(-50%); pointer-events: none; z-index: 1; }
+      .bio-htl-spine::after { content: ''; position: absolute; right: -10px; top: 50%; transform: translateY(-50%); border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-left: 10px solid #60a5fa; }
 
-        .tag-cloud-section {
-          background: #0b0f19;
-          border: 1px solid #374151;
-          border-radius: 0.5rem;
-          padding: 1rem;
-          margin-bottom: 1.5rem;
-          display: grid;
-          grid-template-columns: 100px 1fr;
-          gap: 0.75rem;
-          align-items: center;
-        }
-        @media(max-width: 768px) {
-          .tag-cloud-section { grid-template-columns: 1fr; }
-        }
-        .tag-category-label {
-          font-size: 0.85rem;
-          font-weight: 700;
-          color: #9ca3af;
-        }
-        .tag-buttons-wrapper {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 0.4rem;
-        }
-        
-        .bio-timeline { position: relative; padding-left: 2rem; border-left: 3px solid #374151; margin-left: 1rem; width: 100%; box-sizing: border-box; }
-        .bio-timeline-item { position: relative; margin-bottom: 2.5rem; width: 100%; }
-        .bio-timeline-dot { position: absolute; left: -2.38rem; top: 0.35rem; width: 14px; height: 14px; border-radius: 50%; background: #9ca3af; border: 3px solid #111827; }
-        
-        .bio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; width: 100%; }
-        
-        .bio-card { background: #0b0f19; border: 1px solid #374151; border-radius: 0.5rem; padding: 1.25rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); transition: transform 0.2s, box-shadow 0.2s; width: 100%; box-sizing: border-box; }
-        .bio-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.4); }
-        .bio-date { font-size: 0.85rem; font-weight: 700; color: #9ca3af; margin-bottom: 0.4rem; }
-        .bio-title { font-size: 1.2rem; font-weight: bold; color: #ffffff; margin-bottom: 0.5rem; }
-        .bio-tags { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
-        
-        .bio-content-block { margin-bottom: 1rem; }
-        .bio-text-block { font-size: 0.8rem; line-height: 1.4; color: #d1d5db; }
-        .bio-text-block p { margin: 0 0 0.5rem 0; }
-        .bio-text-block ul, .bio-text-block ol { margin: 0 0 0.5rem 1.4rem; padding: 0; }
-        .bio-text-block li { margin-bottom: 0.15rem; }
-        .bio-text-block a { color: #60a5fa; text-decoration: underline; font-weight: 600; }
-        .bio-text-block a:hover { color: #93c5fd; }
+      /* Left tip expandable pre-debut toggle */
+      .bio-htl-predebut-slot { position: relative; flex: 0 0 auto; width: 120px; height: 600px; z-index: 6; display: flex; align-items: center; justify-content: flex-start; }
+      .bio-htl-predebut-btn { position: relative; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.38rem 0.65rem; border-radius: 999px; border: 1px solid #60a5fa; background: #1e293b; color: #93c5fd; font-size: 0.72rem; font-weight: 800; cursor: pointer; white-space: nowrap; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45); transition: background-color 0.15s ease, color 0.15s ease; }
+      .bio-htl-predebut-btn:hover { background: #2563eb; color: #ffffff; }
+      .bio-htl-predebut-btn.is-expanded { background: #ec4899; border-color: #f472b6; color: #ffffff; }
 
-        .bio-image-block img { width: 100%; height: auto; border-radius: 0.5rem; border: 1px solid #374151; display: block; background: #030712; }
-        
-        .bio-video-block { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 0.5rem; border: 1px solid #374151; background: #030712; width: 100%; }
-        .bio-video-block iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
-        
-        .bio-local-video-block {
-          width: 100%;
-          border-radius: 0.5rem;
-          border: 1px solid #374151;
-          background: #030712;
-          display: block;
-        }
+      /* Year marker on the spine */
+      .bio-htl-year-marker { position: relative; flex: 0 0 68px; width: 68px; height: 600px; z-index: 3; }
+      .bio-htl-year-tick { position: absolute; left: 50%; top: 50%; width: 2px; height: 22px; background: #60a5fa; transform: translate(-50%, -50%); }
+      .bio-htl-year-badge { position: absolute; left: 50%; top: calc(50% + 16px); transform: translateX(-50%); background: #0f172a; border: 1px solid #60a5fa; color: #93c5fd; font-size: 0.72rem; font-weight: 900; padding: 0.12rem 0.42rem; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-        .bio-fallback-btn {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.4rem;
-          margin-top: 0.5rem;
-          background: #1f2937;
-          color: #f3f4f6;
-          padding: 0.4rem 0.8rem;
-          border-radius: 0.35rem;
-          font-size: 0.8rem;
-          font-weight: 700;
-          text-decoration: none;
-          border: 1px solid #374151;
-          transition: background 0.2s, border-color 0.2s;
-        }
-        .bio-fallback-btn:hover {
-          background: #374151;
-          border-color: #4b5563;
-          color: #ffffff;
-        }
+      .bio-htl-node { position: relative; width: 280px; flex: 0 0 280px; height: 600px; z-index: 2; }
+      .bio-htl-dot { position: absolute; left: 24px; top: 50%; width: 12px; height: 12px; border-radius: 50%; background: var(--accent, #38bdf8); border: 2px solid #0f172a; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px rgba(255,255,255,0.22); z-index: 4; }
+      .bio-htl-stem { position: absolute; left: 24px; width: 2px; background: var(--accent, #64748b); opacity: 0.8; transform: translateX(-50%); z-index: 2; height: var(--stem-h, 36px); }
+      .bio-htl-node.is-top .bio-htl-stem { bottom: 50%; }
+      .bio-htl-node.is-bottom .bio-htl-stem { top: 50%; }
 
-        .bio-sources { font-size: 0.85rem; border-top: 1px solid #374151; padding-top: 0.75rem; color: #9ca3af; margin-top: 1rem; }
-        .bio-sources a { color: #60a5fa; text-decoration: underline; font-weight: 600; }
-        .bio-sources a:hover { color: #93c5fd; }
-      </style>
+      .bio-htl-card { position: absolute; left: 10px; right: 14px; display: flex; align-items: flex-start; gap: 0.65rem; padding: 0.75rem 0.8rem; background: #1e293b; border: 1px solid #334155; border-radius: 0.6rem; cursor: pointer; text-align: left; color: #f8fafc; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease; }
+      .bio-htl-node.is-top .bio-htl-card { bottom: calc(50% + var(--stem-h, 36px)); }
+      .bio-htl-node.is-bottom .bio-htl-card { top: calc(50% + var(--stem-h, 36px)); }
+      .bio-htl-card:hover { border-color: var(--accent, #60a5fa); transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5); z-index: 10; }
 
-      <div class="bio-wrapper">
-        <div class="bio-sticky-header" id="bio-sticky-header">
-          <div class="bio-header-row">
-            <h2 id="bio-main-title" class="bio-title-heading">Biography Directory</h2>
-            <div class="bio-lang-switch">
-              <button class="bio-lang-btn ${currentLang === 'en' ? 'active' : ''}" data-lang="en" id="lang-btn-en">English</button>
-              <button class="bio-lang-btn ${currentLang === 'ja' ? 'active' : ''}" data-lang="ja" id="lang-btn-ja">日本語</button>
-              <button class="bio-lang-btn ${currentLang === 'zh' ? 'active' : ''}" data-lang="zh" id="lang-btn-zh">繁體中文</button>
-            </div>
-          </div>
+      .bio-htl-card-text { flex: 1 1 auto; min-width: 0; }
+      .bio-htl-date { font-size: 0.72rem; font-weight: 800; color: #94a3b8; font-variant-numeric: tabular-nums; margin-bottom: 0.25rem; }
+      .bio-htl-title { font-size: 0.86rem; font-weight: 800; color: #ffffff; line-height: 1.35; margin-bottom: 0.3rem; word-break: break-word; }
+      .bio-htl-excerpt { font-size: 0.74rem; color: #cbd5e1; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .bio-htl-card-badges { display: flex; flex-wrap: wrap; gap: 0.22rem; margin-top: 0.4rem; }
 
-          <div class="bio-controls">
-            <div class="bio-controls-row">
-              <input type="text" id="bio-search" class="bio-search-bar" placeholder="${translations[currentLang].searchPlaceholder}">
-              
-              <div class="bio-toolbar-group">
-                <select id="bio-sort-select" class="bio-select">
-                  <option value="newest">${translations[currentLang].newest}</option>
-                  <option value="oldest">${translations[currentLang].oldest}</option>
-                </select>
-                <button class="bio-btn ${currentView === 'timeline' ? 'active' : ''}" id="bio-view-timeline">${translations[currentLang].timelineView}</button>
-                <button class="bio-btn ${currentView === 'grid' ? 'active' : ''}" id="bio-view-grid">${translations[currentLang].gridView}</button>
-              </div>
-            </div>
+      .bio-htl-circle { flex: 0 0 42px; width: 42px; height: 42px; border-radius: 50%; background: var(--accent, #38bdf8); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 900; border: 3px solid #0f172a; box-shadow: 0 0 0 2px var(--accent, #38bdf8); margin-top: 2px; }
+      .bio-chip { display: inline-block; padding: 0.12rem 0.38rem; border-radius: 0.25rem; font-size: 0.65rem; font-weight: 700; white-space: nowrap; }
 
-            <div class="bio-controls-row">
-              <div class="filter-mode-container">
-                <span id="label-mode-text">${translations[currentLang].mode}:</span>
-                <div class="mode-button-group">
-                  <button class="mode-btn ${searchMode === 'ANY' ? 'active' : ''}" onclick="setSearchMode('ANY')" id="mode-btn-ANY">${translations[currentLang].smode_any}</button>
-                  <button class="mode-btn ${searchMode === 'ALL' ? 'active' : ''}" onclick="setSearchMode('ALL')" id="mode-btn-ALL">${translations[currentLang].smode_all}</button>
-                  <button class="mode-btn ${searchMode === 'EXCLUDE' ? 'active' : ''}" onclick="setSearchMode('EXCLUDE')" id="mode-btn-EXCLUDE">${translations[currentLang].smode_exclude}</button>
-                </div>
-              </div>
-            </div>
+      /* Expanded Vertical Timeline Table View */
+      .bio-vlist { position: relative; padding: 0.75rem 0 1.5rem 2.2rem; }
+      .bio-vlist::before { content: ''; position: absolute; left: 11px; top: 0; bottom: 10px; width: 3px; background: linear-gradient(180deg, #475569, #60a5fa, #475569); border-radius: 999px; }
+      .bio-vlist::after { content: ''; position: absolute; left: 6px; bottom: 0; border-left: 6.5px solid transparent; border-right: 6.5px solid transparent; border-top: 11px solid #60a5fa; }
 
-            <div class="bio-date-range-row">
-              <div class="bio-date-field">
-                <span id="label-from-date">${translations[currentLang].fromDate}</span>
-                <input type="date" id="bio-start-date" class="bio-date-input">
-              </div>
-              <div class="bio-date-field">
-                <span id="label-to-date">${translations[currentLang].toDate}</span>
-                <input type="date" id="bio-end-date" class="bio-date-input">
-              </div>
-              <button id="bio-clear-dates-btn" class="bio-btn">${translations[currentLang].clearDates}</button>
-            </div>
-          </div>
-        </div>
+      .bio-vitem { position: relative; margin-bottom: 1.25rem; }
+      .bio-vitem-dot { position: absolute; left: -2.2rem; top: 50%; transform: translate(5px, -50%); width: 15px; height: 15px; border-radius: 50%; background: var(--accent, #38bdf8); border: 3px solid #0f172a; box-shadow: 0 0 0 2px var(--accent, #38bdf8); z-index: 2; }
+      .bio-vitem-card { background: #0f172a; border: 1px solid #334155; border-left: 4px solid var(--accent, #38bdf8); border-radius: 0.65rem; padding: 1.1rem 1.2rem; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32); }
+      .bio-vitem-header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; margin-bottom: 0.45rem; }
+      .bio-vitem-date { font-size: 0.8rem; font-weight: 800; color: #93c5fd; font-variant-numeric: tabular-nums; }
+      .bio-vitem-title { margin: 0 0 0.65rem; font-size: 1.12rem; font-weight: 800; color: #ffffff; line-height: 1.35; }
+      .bio-vitem-body { font-size: 0.88rem; line-height: 1.65; color: #e2e8f0; }
 
-        <div class="tag-cloud-section">
-          <div class="tag-category-label" id="label-tags-cat">${translations[currentLang].tagsLabel}</div>
-          <div class="tag-buttons-wrapper" id="bio-tags-container"></div>
-        </div>
+      .bio-empty { text-align: center; padding: 2.5rem 1rem; color: #94a3b8; font-size: 0.9rem; }
 
-        <div id="bio-content-area"></div>
+      /* Popup Modal */
+      #bio-detail-backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8); backdrop-filter: blur(4px); z-index: 100040; justify-content: center; align-items: center; padding: 1rem; box-sizing: border-box; overflow-y: auto; }
+      #bio-detail-backdrop.open { display: flex; }
+      #bio-detail-card { position: relative; width: min(680px, 96vw); max-height: 90vh; overflow-y: auto; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 0.75rem; padding: 1.25rem 1.35rem; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75); box-sizing: border-box; }
+      #bio-detail-close-btn { position: sticky; top: 0; float: right; background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 0.375rem; padding: 0.25rem 0.6rem; font-size: 0.85rem; font-weight: 700; cursor: pointer; z-index: 3; }
+      #bio-detail-close-btn:hover { background: #dc2626; border-color: #ef4444; color: #ffffff; }
+      #bio-detail-date { font-size: 0.8rem; font-weight: 800; color: #93c5fd; margin-bottom: 0.25rem; }
+      #bio-detail-title { margin: 0 0 0.65rem 0; font-size: 1.2rem; font-weight: 800; color: #ffffff; line-height: 1.35; padding-right: 2.5rem; }
+      #bio-detail-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.85rem; }
+      #bio-detail-body { font-size: 0.86rem; line-height: 1.6; color: #e2e8f0; }
+      .bio-content-block { margin-bottom: 0.75rem; }
+      .bio-content-block img { max-width: 100%; height: auto; border-radius: 0.5rem; border: 1px solid #334155; display: block; }
+      .bio-video-wrap { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 0.5rem; border: 1px solid #334155; background: #020617; }
+      .bio-video-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+      .bio-sources { margin-top: 0.9rem; padding-top: 0.75rem; border-top: 1px solid #334155; display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+
+      /* Force crisp white text over MkDocs Material link color */
+      #biography-app a.bio-source-link,
+      #bio-detail-backdrop a.bio-source-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.35rem 0.65rem;
+        border-radius: 0.4rem;
+        background: #1d4ed8;
+        color: #ffffff !important;
+        border: 1px solid #3b82f6;
+        font-size: 0.76rem;
+        font-weight: 700;
+        text-decoration: none !important;
+      }
+      #biography-app a.bio-source-link:hover,
+      #bio-detail-backdrop a.bio-source-link:hover {
+        background: #2563eb;
+        color: #ffffff !important;
+      }
+
+      @media (max-width: 640px) {
+        .bio-htl-node { width: 250px; flex: 0 0 250px; }
+        .bio-htl-scroller { padding: 1.25rem 2.2rem; }
+        .bio-vlist { padding-left: 1.8rem; }
+        .bio-vitem-dot { left: -1.8rem; transform: translate(5px, -50%); }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function setupDetailModal() {
+    if (document.getElementById('bio-detail-backdrop')) return;
+    const backdrop = document.createElement('div');
+    backdrop.id = 'bio-detail-backdrop';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.innerHTML = `
+      <div id="bio-detail-card">
+        <button id="bio-detail-close-btn" type="button">✕</button>
+        <div id="bio-detail-date"></div>
+        <h2 id="bio-detail-title"></h2>
+        <div id="bio-detail-tags"></div>
+        <div id="bio-detail-body"></div>
+        <div id="bio-detail-sources" class="bio-sources" style="display:none;"></div>
       </div>
     `;
+    document.body.appendChild(backdrop);
 
-    window.addEventListener('scroll', () => {
-      const header = document.getElementById('bio-sticky-header');
-      if (header) {
-        if (window.scrollY > 160) {
-          header.classList.add('scrolled');
-        } else {
-          header.classList.remove('scrolled');
-          header.classList.remove('expanded');
-        }
-      }
-    });
-
-    const headerEl = document.getElementById('bio-sticky-header');
-    if (headerEl) {
-      headerEl.addEventListener('click', (e) => {
-        if (!headerEl.classList.contains('scrolled')) return;
-        const isInteractive = e.target.closest('input, button, select, a, label');
-        if (!isInteractive) {
-          headerEl.classList.toggle('expanded');
-        }
-      });
-    }
-
-    container.querySelectorAll('.bio-lang-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        currentLang = e.target.getAttribute('data-lang');
-        localStorage.setItem('soratomo_lang', currentLang);
-        container.querySelectorAll('.bio-lang-btn').forEach(b => {
-          const isL = b.getAttribute('data-lang') === currentLang;
-          b.classList.toggle('active', isL);
-          b.style.backgroundColor = isL ? 'white' : 'transparent';
-          b.style.color = isL ? 'black' : '#9ca3af';
-        });
-        updateUI();
-      });
-    });
-
-    document.getElementById('bio-search').addEventListener('input', (e) => {
-      searchQuery = e.target.value.toLowerCase();
-      renderEvents();
-    });
-    document.getElementById('bio-start-date').addEventListener('change', (e) => {
-      startDateFilter = e.target.value;
-      renderEvents();
-    });
-    document.getElementById('bio-end-date').addEventListener('change', (e) => {
-      endDateFilter = e.target.value;
-      renderEvents();
-    });
-    document.getElementById('bio-clear-dates-btn').addEventListener('click', () => {
-      document.getElementById('bio-start-date').value = '';
-      document.getElementById('bio-end-date').value = '';
-      startDateFilter = '';
-      endDateFilter = '';
-      renderEvents();
-    });
-    document.getElementById('bio-sort-select').addEventListener('change', (e) => {
-      currentSort = e.target.value;
-      renderEvents();
-    });
-    document.getElementById('bio-view-timeline').addEventListener('click', () => {
-      currentView = 'timeline';
-      document.getElementById('bio-view-timeline').classList.add('active');
-      document.getElementById('bio-view-grid').classList.remove('active');
-      renderEvents();
-    });
-    document.getElementById('bio-view-grid').addEventListener('click', () => {
-      currentView = 'grid';
-      document.getElementById('bio-view-grid').classList.add('active');
-      document.getElementById('bio-view-timeline').classList.remove('active');
-      renderEvents();
-    });
-
-    try {
-      const response = await fetch(jsonPath);
-      const data = await response.json();
-      eventsData = data.events || [];
-
-      eventsData.forEach(ev => {
-        if (ev.tags) ev.tags.forEach(t => allAvailableTags.add(t));
-      });
-
-      renderTagCloud();
-      renderEvents();
-    } catch (err) {
-      console.error("Failed to load biography JSON:", err);
-      document.getElementById('bio-content-area').innerHTML = `<p style="color:#ef4444; text-align:center; padding: 2rem;">Error loading biography data from ${jsonPath}</p>`;
-    }
+    backdrop.addEventListener('click', e => { if (e.target === backdrop) closeDetailModal(); });
+    document.getElementById('bio-detail-close-btn')?.addEventListener('click', closeDetailModal);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetailModal(); });
   }
 
-  window.setSearchMode = function(mode) {
-    searchMode = mode;
-    ['ANY', 'ALL', 'EXCLUDE'].forEach(m => {
-      const btn = document.getElementById(`mode-btn-${m}`);
-      if (btn) {
-        const isActive = (m === mode);
-        btn.classList.toggle('active', isActive);
-        btn.style.backgroundColor = isActive ? 'white' : 'transparent';
-        btn.style.color = isActive ? 'black' : '#9ca3af';
-      }
-    });
-    renderEvents();
-  };
+  function openDetailModal(ev) {
+    if (!ev) return;
+    setupDetailModal();
+    state.activeModalEvent = ev;
 
-  function toggleSelectTag(tagKey) {
-    if (selectedFilterTags.has(tagKey)) selectedFilterTags.delete(tagKey);
-    else selectedFilterTags.add(tagKey);
-    renderTagCloud();
-    renderEvents();
-  }
+    const dateMeta = parseEventDate(ev);
+    const title = getLocalizedText(ev.title || ev.name);
+    const closeBtn = document.getElementById('bio-detail-close-btn');
+    const dateEl = document.getElementById('bio-detail-date');
+    const titleEl = document.getElementById('bio-detail-title');
+    const tagsEl = document.getElementById('bio-detail-tags');
+    const bodyEl = document.getElementById('bio-detail-body');
+    const sourcesEl = document.getElementById('bio-detail-sources');
 
-  function renderTagCloud() {
-    const container = document.getElementById('bio-tags-container');
-    if (!container) return;
-    container.innerHTML = '';
+    if (closeBtn) { closeBtn.title = t('closeModal'); closeBtn.setAttribute('aria-label', t('closeModal')); }
+    if (dateEl) dateEl.textContent = `${isMilestone(ev) ? '★ ' : ''}📅 ${dateMeta.display}`;
+    if (titleEl) titleEl.textContent = title;
+    if (tagsEl) tagsEl.innerHTML = renderBadgesHtml(ev.tags);
 
-    allAvailableTags.forEach(tag => {
-      const isSelected = selectedFilterTags.has(tag);
-      const conf = getTagConfig(tag);
-      const btn = document.createElement('button');
-      btn.innerText = getLocalizedTag(tag);
-      btn.onclick = () => toggleSelectTag(tag);
-      btn.style.cssText = `
-        background-color: ${conf.bg};
-        color: ${conf.text};
-        border: ${isSelected ? '2px solid white' : '1px solid transparent'};
-        border-radius: 0.25rem;
-        padding: 0.2rem 0.5rem;
-        font-size: 0.75rem;
-        font-weight: 700;
-        cursor: pointer;
-        white-space: nowrap;
-        transition: all 0.2s;
-      `;
-      container.appendChild(btn);
-    });
-  }
+    const bodyHtml = buildEventBodyHtml(ev, title);
+    if (bodyEl) bodyEl.innerHTML = bodyHtml || '<span style="color:#94a3b8;">—</span>';
 
-  function updateUI() {
-    const t = translations[currentLang];
-    document.getElementById('bio-main-title').textContent = t.title;
-    document.getElementById('bio-search').placeholder = t.searchPlaceholder;
-    document.getElementById('bio-view-timeline').textContent = t.timelineView;
-    document.getElementById('bio-view-grid').textContent = t.gridView;
-    document.getElementById('label-mode-text').textContent = t.mode + ':';
-    document.getElementById('label-tags-cat').textContent = t.tagsLabel;
-    document.getElementById('label-from-date').textContent = t.fromDate;
-    document.getElementById('label-to-date').textContent = t.toDate;
-    document.getElementById('bio-clear-dates-btn').textContent = t.clearDates;
-    document.getElementById('mode-btn-ANY').textContent = t.smode_any;
-    document.getElementById('mode-btn-ALL').textContent = t.smode_all;
-    document.getElementById('mode-btn-EXCLUDE').textContent = t.smode_exclude;
-
-    ['en', 'ja', 'zh'].forEach(l => {
-      const btn = document.getElementById(`lang-btn-${l}`);
-      if (btn) {
-        const isActive = (l === currentLang);
-        btn.style.backgroundColor = isActive ? 'white' : 'transparent';
-        btn.style.color = isActive ? 'black' : '#9ca3af';
-      }
-    });
-
-    const sortSelect = document.getElementById('bio-sort-select');
-    if (sortSelect) {
-      sortSelect.innerHTML = `
-        <option value="newest" ${currentSort === 'newest' ? 'selected' : ''}>${t.newest}</option>
-        <option value="oldest" ${currentSort === 'oldest' ? 'selected' : ''}>${t.oldest}</option>
-      `;
-    }
-    renderTagCloud();
-    renderEvents();
-  }
-
-  function renderEvents() {
-    const area = document.getElementById('bio-content-area');
-    if (!area) return;
-    const t = translations[currentLang];
-
-    let filtered = eventsData.filter(ev => {
-      const titleField = ev.title || ev.name || '';
-      const allTitles = getSearchableText(titleField);
-
-      let allDescs = '';
-      if (ev.content && Array.isArray(ev.content)) {
-        allDescs = ev.content.map(b => {
-          if (b.type === 'text') {
-            return getSearchableText(b);
-          }
-          return b.url || '';
-        }).join(' ');
+    if (sourcesEl) {
+      const sHtml = buildSourcesHtml(ev);
+      if (sHtml) {
+        sourcesEl.style.display = 'flex';
+        sourcesEl.innerHTML = sHtml;
       } else {
-        const descField = ev.description || ev.mainDescription || '';
-        allDescs = getSearchableText(descField);
+        sourcesEl.style.display = 'none';
+        sourcesEl.innerHTML = '';
       }
+    }
 
-      const tagsEn = (ev.tags || []).map(tag => translations.en.tags[tag.toLowerCase()] || tag).join(' ').toLowerCase();
-      const tagsJa = (ev.tags || []).map(tag => translations.ja.tags[tag.toLowerCase()] || tag).join(' ').toLowerCase();
-      const tagsZh = (ev.tags || []).map(tag => translations.zh.tags[tag.toLowerCase()] || tag).join(' ').toLowerCase();
-      const rawTags = (ev.tags || []).join(' ').toLowerCase();
-      const dateStr = (ev.date || '').toLowerCase();
+    document.getElementById('bio-detail-backdrop')?.classList.add('open');
+  }
 
-      const matchesSearch = !searchQuery ||
-        allTitles.includes(searchQuery) ||
-        allDescs.includes(searchQuery) ||
-        rawTags.includes(searchQuery) ||
-        tagsEn.includes(searchQuery) ||
-        tagsJa.includes(searchQuery) ||
-        tagsZh.includes(searchQuery) ||
-        dateStr.includes(searchQuery);
+  function closeDetailModal() {
+    state.activeModalEvent = null;
+    document.getElementById('bio-detail-backdrop')?.classList.remove('open');
+    const bodyEl = document.getElementById('bio-detail-body');
+    if (bodyEl) bodyEl.querySelectorAll('iframe').forEach(f => f.setAttribute('src', ''));
+  }
 
-      if (!matchesSearch) return false;
+  function renderBadgesHtml(tags) {
+    return (tags || []).map(tag => {
+      const conf = getTagConfig(tag);
+      return `<span class="bio-chip" style="background:${conf.bg};color:${conf.text};">${escapeHtml(getLocalizedTag(tag))}</span>`;
+    }).join('');
+  }
 
-      if (startDateFilter && ev.date < startDateFilter) return false;
-      if (endDateFilter && ev.date > endDateFilter) return false;
+  function getFilteredEvents() {
+    const rawQ = state.searchQuery.trim();
+    const tokens = rawQ ? rawQ.split(/\s+/).filter(Boolean) : [];
 
-      if (selectedFilterTags.size === 0) return true;
-
-      const evTags = ev.tags || [];
-      const matchesSelectedCount = evTags.filter(tag => selectedFilterTags.has(tag)).length;
-
-      if (searchMode === 'ANY') {
-        return matchesSelectedCount > 0;
-      } else if (searchMode === 'ALL') {
-        for (let tag of selectedFilterTags) {
-          if (!evTags.includes(tag)) return false;
+    const list = state.events.map((ev, idx) => ({
+      ev,
+      idx,
+      dateMeta: parseEventDate(ev),
+      milestone: isMilestone(ev)
+    })).filter(({ ev, dateMeta, milestone }) => {
+      if (state.milestonesOnly && !milestone) return false;
+      if (state.dateFrom) {
+        const fromTs = parseEventDate({ date: state.dateFrom }).ts;
+        if (fromTs && dateMeta.ts < fromTs) return false;
+      }
+      if (state.dateTo) {
+        const toTs = parseEventDate({ date: state.dateTo }).ts;
+        if (toTs && dateMeta.ts > toTs) return false;
+      }
+      if (state.selectedTags.size > 0) {
+        const evTags = (ev.tags || []).map(x => String(x).toLowerCase());
+        const sel = Array.from(state.selectedTags).map(x => String(x).toLowerCase());
+        const matches = sel.filter(s => evTags.includes(s)).length;
+        if (state.searchMode === 'ANY' && matches === 0) return false;
+        if (state.searchMode === 'ALL' && matches < sel.length) return false;
+        if (state.searchMode === 'EXCLUDE' && matches > 0) return false;
+      }
+      if (tokens.length > 0) {
+        const parts = [dateMeta.display, ev.date || ''];
+        if (ev.title && typeof ev.title === 'object') parts.push(...Object.values(ev.title));
+        else if (ev.title) parts.push(ev.title);
+        if (ev.name && typeof ev.name === 'object') parts.push(...Object.values(ev.name));
+        else if (ev.name) parts.push(ev.name);
+        if (Array.isArray(ev.content)) {
+          ev.content.forEach(b => { if (b.type === 'text') parts.push(b.en || '', b.ja || '', b.jp || '', b.zh || ''); });
+        } else {
+          if (ev.description && typeof ev.description === 'object') parts.push(...Object.values(ev.description));
+          else if (ev.description) parts.push(ev.description);
         }
-        return true;
-      } else if (searchMode === 'EXCLUDE') {
-        return matchesSelectedCount === 0;
+        (ev.tags || []).forEach(tag => {
+          parts.push(tag);
+          ['en', 'ja', 'zh'].forEach(l => parts.push(UI_DICT[l]?.tags?.[String(tag).toLowerCase()] || ''));
+        });
+        const hayRaw = parts.join(' \n ');
+        const hay = state.caseSensitive ? hayRaw : hayRaw.toLowerCase();
+        for (const tok of tokens) {
+          const isNeg = tok.startsWith('!') && tok.length > 1;
+          const termRaw = isNeg ? tok.slice(1) : tok;
+          const term = state.caseSensitive ? termRaw : termRaw.toLowerCase();
+          const found = hay.includes(term);
+          if (isNeg && found) return false;
+          if (!isNeg && !found) return false;
+        }
       }
       return true;
     });
 
-    filtered.sort((a, b) => {
-      const dateA = new Date(a.date);
-      const dateB = new Date(b.date);
-      return currentSort === 'newest' ? dateB - dateA : dateA - dateB;
+    list.sort((a, b) => state.sort === 'newest' ? b.dateMeta.ts - a.dateMeta.ts : a.dateMeta.ts - b.dateMeta.ts);
+    return list;
+  }
+
+  function renderShell(root) {
+    root.innerHTML = `
+      <div class="bio-topbar">
+        <div>
+          <h2 id="bio-v2-title" class="bio-title"></h2>
+          <p id="bio-v2-subtitle" class="bio-subtitle"></p>
+        </div>
+        <div class="bio-lang-group">
+          <button type="button" class="bio-lang-btn" data-lang="en">EN</button>
+          <button type="button" class="bio-lang-btn" data-lang="ja">日本語</button>
+          <button type="button" class="bio-lang-btn" data-lang="zh">繁中</button>
+        </div>
+      </div>
+
+      <div id="bio-sticky-bar" class="bio-sticky-bar">
+        <div class="bio-search-row">
+          <input type="text" id="bio-search-input" class="bio-search-input">
+          <button type="button" id="bio-case-btn" class="bio-btn" title="Aa">Aa</button>
+          <button type="button" id="bio-milestone-btn" class="bio-btn is-milestone"></button>
+          <button type="button" id="bio-filter-toggle-btn" class="bio-btn"></button>
+          <select id="bio-sort-select" class="bio-select"></select>
+          <div class="bio-view-switch" role="group" aria-label="View switch">
+            <button type="button" id="bio-view-timeline" class="bio-switch-btn"></button>
+            <button type="button" id="bio-view-table" class="bio-switch-btn"></button>
+          </div>
+        </div>
+
+        <div id="bio-filter-drawer" class="bio-filter-drawer is-hidden">
+          <div class="bio-drawer-row">
+            <div class="bio-date-group">
+              <span id="bio-date-from-lbl"></span>
+              <input type="date" id="bio-date-from" class="bio-date-input">
+              <span id="bio-date-to-lbl"></span>
+              <input type="date" id="bio-date-to" class="bio-date-input">
+              <button type="button" id="bio-clear-dates-btn" class="bio-btn"></button>
+            </div>
+            <div class="bio-mode-group">
+              <span id="bio-mode-lbl" style="font-weight:700;"></span>
+              <button type="button" class="bio-btn bio-mode-btn" data-mode="ANY"></button>
+              <button type="button" class="bio-btn bio-mode-btn" data-mode="ALL"></button>
+              <button type="button" class="bio-btn bio-mode-btn" data-mode="EXCLUDE"></button>
+              <button type="button" id="bio-reset-all-btn" class="bio-btn is-danger"></button>
+            </div>
+          </div>
+          <div id="bio-tag-cloud" class="bio-tag-cloud"></div>
+        </div>
+
+        <div id="bio-year-pills" class="bio-year-pills"></div>
+      </div>
+
+      <div id="bio-main-area"></div>
+    `;
+
+    root.querySelectorAll('.bio-lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.lang = btn.dataset.lang;
+        localStorage.setItem(STORAGE_KEY, state.lang);
+        updateView(root);
+        if (state.activeModalEvent) openDetailModal(state.activeModalEvent);
+      });
     });
 
-    if (filtered.length === 0) {
-      area.innerHTML = `<p style="text-align: center; padding: 2rem; color: #9ca3af;">${t.noEvents}</p>`;
-      return;
+    root.querySelector('#bio-search-input')?.addEventListener('input', e => {
+      state.searchQuery = e.target.value;
+      renderContent(root);
+    });
+    root.querySelector('#bio-case-btn')?.addEventListener('click', () => { state.caseSensitive = !state.caseSensitive; updateView(root); });
+    root.querySelector('#bio-milestone-btn')?.addEventListener('click', () => { state.milestonesOnly = !state.milestonesOnly; updateView(root); });
+    root.querySelector('#bio-filter-toggle-btn')?.addEventListener('click', () => { state.isFilterDrawerOpen = !state.isFilterDrawerOpen; syncControls(root); });
+    root.querySelector('#bio-sort-select')?.addEventListener('change', e => { state.sort = e.target.value; renderContent(root); });
+    root.querySelector('#bio-view-timeline')?.addEventListener('click', () => { state.view = 'timeline'; updateView(root); });
+    root.querySelector('#bio-view-table')?.addEventListener('click', () => { state.view = 'table'; updateView(root); });
+    root.querySelector('#bio-date-from')?.addEventListener('change', e => { state.dateFrom = e.target.value; renderContent(root); });
+    root.querySelector('#bio-date-to')?.addEventListener('change', e => { state.dateTo = e.target.value; renderContent(root); });
+    root.querySelector('#bio-clear-dates-btn')?.addEventListener('click', () => {
+      state.dateFrom = '';
+      state.dateTo = '';
+      const fromEl = root.querySelector('#bio-date-from');
+      const toEl = root.querySelector('#bio-date-to');
+      if (fromEl) fromEl.value = '';
+      if (toEl) toEl.value = '';
+      renderContent(root);
+    });
+    root.querySelectorAll('.bio-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => { state.searchMode = btn.dataset.mode; updateView(root); });
+    });
+    root.querySelector('#bio-reset-all-btn')?.addEventListener('click', () => {
+      state.searchQuery = '';
+      state.caseSensitive = false;
+      state.milestonesOnly = true;
+      state.preDebutExpanded = false;
+      state.dateFrom = '';
+      state.dateTo = '';
+      state.selectedTags.clear();
+      const sEl = root.querySelector('#bio-search-input');
+      const fromEl = root.querySelector('#bio-date-from');
+      const toEl = root.querySelector('#bio-date-to');
+      if (sEl) sEl.value = '';
+      if (fromEl) fromEl.value = '';
+      if (toEl) toEl.value = '';
+      updateView(root);
+    });
+  }
+
+  function syncControls(root) {
+    const titleEl = root.querySelector('#bio-v2-title');
+    const subEl = root.querySelector('#bio-v2-subtitle');
+    const searchEl = root.querySelector('#bio-search-input');
+    const caseBtn = root.querySelector('#bio-case-btn');
+    const msBtn = root.querySelector('#bio-milestone-btn');
+    const ftBtn = root.querySelector('#bio-filter-toggle-btn');
+    const drawer = root.querySelector('#bio-filter-drawer');
+    const sortSel = root.querySelector('#bio-sort-select');
+    const viewTl = root.querySelector('#bio-view-timeline');
+    const viewTb = root.querySelector('#bio-view-table');
+    const fromLbl = root.querySelector('#bio-date-from-lbl');
+    const toLbl = root.querySelector('#bio-date-to-lbl');
+    const clearBtn = root.querySelector('#bio-clear-dates-btn');
+    const modeLbl = root.querySelector('#bio-mode-lbl');
+    const resetBtn = root.querySelector('#bio-reset-all-btn');
+    const cloud = root.querySelector('#bio-tag-cloud');
+
+    if (titleEl) titleEl.textContent = t('title');
+    if (subEl) subEl.textContent = t('subtitle');
+    if (searchEl) searchEl.placeholder = t('searchPlaceholder');
+
+    root.querySelectorAll('.bio-lang-btn').forEach(btn => btn.classList.toggle('is-active', btn.dataset.lang === state.lang));
+    if (caseBtn) {
+      caseBtn.classList.toggle('is-active', state.caseSensitive);
+      caseBtn.title = t('caseSensitive');
     }
 
-    const buildCardHtml = (ev) => {
-      const titleField = ev.title || ev.name || '';
-      const title = getLocalizedText(titleField);
-      const tagsHtml = (ev.tags || []).map(tag => {
-        const conf = getTagConfig(tag);
-        return `<span style="background:${conf.bg}; color:${conf.text}; padding:0.15rem 0.4rem; border-radius:0.25rem; font-size:0.7rem; font-weight:700; white-space:nowrap;">${getLocalizedTag(tag)}</span>`;
-      }).join('');
+    if (msBtn) {
+      msBtn.textContent = t('milestonesOnly');
+      msBtn.classList.toggle('is-active', state.milestonesOnly);
+    }
 
-      let bodyHtml = '';
-      const contentBlocks = ev.content;
+    const activeCount = state.selectedTags.size + (state.dateFrom || state.dateTo ? 1 : 0);
+    if (ftBtn) {
+      ftBtn.textContent = `${t('filtersToggle')}${activeCount ? ` (${activeCount})` : ''} ${state.isFilterDrawerOpen ? '▲' : '▼'}`;
+      ftBtn.classList.toggle('is-active', state.isFilterDrawerOpen);
+    }
+    if (drawer) drawer.classList.toggle('is-hidden', !state.isFilterDrawerOpen);
 
-      if (contentBlocks && Array.isArray(contentBlocks)) {
-        bodyHtml = contentBlocks.map(block => {
-          if (block.type === 'text') {
-            const textVal = getLocalizedText(block);
-            return `<div class="bio-content-block bio-text-block">${textVal}</div>`;
-          } else if (block.type === 'image') {
-            const imgData = parseMediaStyling(block, title);
-            return `
-              <div class="bio-content-block" style="${imgData.wrapperStyle}">
-                <div class="bio-image-block" style="display: inline-block; ${imgData.style}">
-                  <img src="${imgData.url}" alt="${imgData.alt}" loading="lazy">
-                </div>
-              </div>
-            `;
-          } else if (block.type === 'video') {
-            const vidData = parseMediaStyling(block, title);
-            if (isYouTubeUrl(block.url)) {
-              return `
-                <div class="bio-content-block" style="${vidData.wrapperStyle}">
-                  <div style="display: inline-block; width: 100%; ${vidData.style}">
-                    <div class="bio-video-block">
-                      <iframe src="${getYouTubeEmbedUrl(block.url)}" allowfullscreen></iframe>
-                    </div>
-                    <div style="text-align: left;">
-                      <a href="${block.url}" target="_blank" rel="noopener" class="bio-fallback-btn">
-                        ▶ ${t.watchOnYouTube}
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              `;
-            } else {
-              return `
-                <div class="bio-content-block" style="${vidData.wrapperStyle}">
-                  <div style="display: inline-block; width: 100%; ${vidData.style}">
-                    <video class="bio-local-video-block" controls preload="metadata">
-                      <source src="${block.url}" type="video/mp4">
-                      Your browser does not support the video tag.
-                    </video>
-                  </div>
-                </div>
-              `;
-            }
-          }
-          return '';
-        }).join('');
-      } else {
-        const imagesList = ev.images || (ev.image ? [ev.image] : []);
-        const mediaHtml = imagesList.length > 0 ? `
-          <div class="bio-content-block">
-            ${imagesList.map(img => {
-              const imgData = parseMediaStyling(img, title);
-              return `
-                <div style="${imgData.wrapperStyle} margin-bottom: 0.5rem;">
-                  <div class="bio-image-block" style="display: inline-block; ${imgData.style}">
-                    <img src="${imgData.url}" alt="${imgData.alt}" loading="lazy">
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        ` : '';
-
-        const videosList = ev.videos || (ev.video ? [ev.video] : []);
-        const videoHtml = videosList.length > 0 ? videosList.map(vid => {
-          const vidUrl = typeof vid === 'string' ? vid : vid.url;
-          const vidData = parseMediaStyling(vid, title);
-          if (isYouTubeUrl(vidUrl)) {
-            return `
-              <div class="bio-content-block" style="${vidData.wrapperStyle}">
-                <div style="display: inline-block; width: 100%; ${vidData.style}">
-                  <div class="bio-video-block">
-                    <iframe src="${getYouTubeEmbedUrl(vidUrl)}" allowfullscreen></iframe>
-                  </div>
-                  <div style="text-align: left;">
-                    <a href="${vidUrl}" target="_blank" rel="noopener" class="bio-fallback-btn">
-                      ▶ ${t.watchOnYouTube}
-                    </a>
-                  </div>
-                </div>
-              </div>
-            `;
-          } else {
-            return `
-              <div class="bio-content-block" style="${vidData.wrapperStyle}">
-                <div style="display: inline-block; width: 100%; ${vidData.style}">
-                  <video class="bio-local-video-block" controls preload="metadata">
-                    <source src="${vidUrl}" type="video/mp4">
-                    Your browser does not support the video tag.
-                  </video>
-                </div>
-              </div>
-            `;
-          }
-        }).join('') : '';
-
-        const descField = ev.description || ev.mainDescription || '';
-        const desc = getLocalizedText(descField);
-        const descHtml = desc ? `<div class="bio-content-block bio-text-block">${desc}</div>` : '';
-
-        bodyHtml = mediaHtml + videoHtml + descHtml;
-      }
-
-      let sourcesHtml = '';
-      if (ev.sources && ev.sources.length > 0) {
-        const sourceLinks = ev.sources.map(s => {
-          const labelText = getLocalizedText(s.label) || s.url;
-          return `<div style="margin-top: 0.25rem;"><a href="${s.url}" target="_blank" rel="noopener">🔗 ${labelText}</a></div>`;
-        }).join('');
-        sourcesHtml = `<div class="bio-sources"><strong>${t.sources}</strong><div style="margin-top: 0.35rem;">${sourceLinks}</div></div>`;
-      }
-
-      return `
-        <div class="bio-card">
-          <div class="bio-date">📅 ${ev.date}</div>
-          <div class="bio-title">${title}</div>
-          <div class="bio-tags">${tagsHtml}</div>
-          ${bodyHtml}
-          ${sourcesHtml}
-        </div>
+    if (sortSel) {
+      sortSel.innerHTML = `
+        <option value="oldest" ${state.sort === 'oldest' ? 'selected' : ''}>${escapeHtml(t('sortOldest'))}</option>
+        <option value="newest" ${state.sort === 'newest' ? 'selected' : ''}>${escapeHtml(t('sortNewest'))}</option>
       `;
-    };
+    }
 
-    if (currentView === 'timeline') {
-      let html = '<div class="bio-timeline">';
-      filtered.forEach(ev => {
-        html += `
-          <div class="bio-timeline-item">
-            <div class="bio-timeline-dot"></div>
-            ${buildCardHtml(ev)}
-          </div>
-        `;
+    if (viewTl) {
+      viewTl.textContent = t('viewTimeline');
+      viewTl.classList.toggle('is-active', state.view === 'timeline');
+    }
+    if (viewTb) {
+      viewTb.textContent = t('viewTable');
+      viewTb.classList.toggle('is-active', state.view === 'table');
+    }
+
+    if (fromLbl) fromLbl.textContent = t('dateFrom');
+    if (toLbl) toLbl.textContent = t('dateTo');
+    if (clearBtn) clearBtn.textContent = t('clearDates');
+    if (modeLbl) modeLbl.textContent = `${t('modeLabel')}:`;
+    if (resetBtn) resetBtn.textContent = t('resetAll');
+
+    root.querySelectorAll('.bio-mode-btn').forEach(btn => {
+      const m = btn.dataset.mode;
+      btn.textContent = t(`smode_${m.toLowerCase()}`);
+      btn.classList.toggle('is-active', state.searchMode === m);
+    });
+
+    if (cloud) {
+      cloud.innerHTML = '';
+      Array.from(state.allTags).sort().forEach(tag => {
+        const conf = getTagConfig(tag);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `bio-tag-btn${state.selectedTags.has(tag) ? ' is-selected' : ''}`;
+        btn.style.backgroundColor = conf.bg;
+        btn.style.color = conf.text;
+        btn.textContent = getLocalizedTag(tag);
+        btn.addEventListener('click', () => {
+          if (state.selectedTags.has(tag)) state.selectedTags.delete(tag);
+          else state.selectedTags.add(tag);
+          updateView(root);
+        });
+        cloud.appendChild(btn);
       });
-      html += '</div>';
-      area.innerHTML = html;
-    } else {
-      let html = '<div class="bio-grid">';
-      filtered.forEach(ev => {
-        html += buildCardHtml(ev);
-      });
-      html += '</div>';
-      area.innerHTML = html;
     }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+  function renderContent(root) {
+    const mainArea = root.querySelector('#bio-main-area');
+    const yearPills = root.querySelector('#bio-year-pills');
+    if (!mainArea || !yearPills) return;
+    const filtered = getFilteredEvents();
+
+    if (filtered.length === 0) {
+      yearPills.innerHTML = '';
+      mainArea.innerHTML = `<div class="bio-empty">${escapeHtml(t('noEvents'))}</div>`;
+      return;
+    }
+
+    // Expanded Vertical Timeline Table View
+    if (state.view === 'table') {
+      yearPills.innerHTML = '';
+      yearPills.style.display = 'none';
+
+      const itemsHtml = filtered.map(({ ev, dateMeta, milestone }) => {
+        const accent = getEventAccent(ev);
+        const title = getLocalizedText(ev.title || ev.name);
+        const bodyHtml = buildEventBodyHtml(ev, title);
+        const sourcesHtml = buildSourcesHtml(ev);
+
+        return `
+          <div class="bio-vitem" style="--accent:${accent};">
+            <span class="bio-vitem-dot"></span>
+            <div class="bio-vitem-card">
+              <div class="bio-vitem-header">
+                <span class="bio-vitem-date">${milestone ? '★ ' : ''}📅 ${escapeHtml(dateMeta.display)}</span>
+                ${renderBadgesHtml(ev.tags)}
+              </div>
+              <h3 class="bio-vitem-title">${escapeHtml(title)}</h3>
+              ${bodyHtml ? `<div class="bio-vitem-body">${bodyHtml}</div>` : ''}
+              ${sourcesHtml ? `<div class="bio-sources">${sourcesHtml}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      mainArea.innerHTML = `<div class="bio-vlist">${itemsHtml}</div>`;
+      return;
+    }
+
+    // Horizontal Timeline View
+    const preDebutItems = filtered.filter(item => isPreDebut(item.dateMeta));
+    const postDebutItems = filtered.filter(item => !isPreDebut(item.dateMeta));
+    const visibleItems = state.preDebutExpanded ? filtered : postDebutItems;
+
+    if (visibleItems.length === 0 && preDebutItems.length === 0) {
+      yearPills.innerHTML = '';
+      mainArea.innerHTML = `<div class="bio-empty">${escapeHtml(t('noEvents'))}</div>`;
+      return;
+    }
+
+    const years = [];
+    const seenYears = new Set();
+    visibleItems.forEach(item => {
+      if (!seenYears.has(item.dateMeta.year)) {
+        seenYears.add(item.dateMeta.year);
+        years.push(item.dateMeta.year);
+      }
+    });
+    if (!state.activeYear || !seenYears.has(state.activeYear)) state.activeYear = years[0] || null;
+
+    yearPills.style.display = 'flex';
+    yearPills.innerHTML = years.map(y =>
+      `<button type="button" class="bio-year-pill${state.activeYear === y ? ' is-active' : ''}" data-year="${escapeHtml(y)}">${escapeHtml(y)}</button>`
+    ).join('');
+
+    let trackHtml = '';
+    if (preDebutItems.length > 0) {
+      const btnLabel = state.preDebutExpanded
+        ? `› ${t('preDebutHide', { n: preDebutItems.length })}`
+        : `‹ ${t('preDebutShow', { n: preDebutItems.length })}`;
+      trackHtml += `
+        <div class="bio-htl-predebut-slot">
+          <button type="button" id="bio-predebut-toggle" class="bio-htl-predebut-btn${state.preDebutExpanded ? ' is-expanded' : ''}">
+            ${escapeHtml(btnLabel)}
+          </button>
+        </div>
+      `;
+    }
+
+    let lastYear = null;
+    let lastTs = null;
+    const SIX_MONTHS_MS = 180 * 24 * 60 * 60 * 1000;
+
+    visibleItems.forEach(({ ev, dateMeta, milestone }, i) => {
+      if (dateMeta.year !== lastYear) {
+        trackHtml += `
+          <div class="bio-htl-year-marker" data-year-marker="${escapeHtml(dateMeta.year)}">
+            <span class="bio-htl-year-tick"></span>
+            <span class="bio-htl-year-badge">${escapeHtml(dateMeta.year)}</span>
+          </div>
+        `;
+        lastYear = dateMeta.year;
+      }
+
+      const isTop = i % 2 === 0;
+      const isClose = lastTs !== null && Math.abs(dateMeta.ts - lastTs) < SIX_MONTHS_MS;
+      const stemH = isClose ? (Math.floor(i / 2) % 2 === 0 ? 34 : 112) : 38;
+      lastTs = dateMeta.ts;
+
+      const accent = getEventAccent(ev);
+      const title = escapeHtml(getLocalizedText(ev.title || ev.name));
+      const excerpt = escapeHtml(getEventExcerpt(ev));
+      const shortYear = dateMeta.year !== 'Unknown' ? `'${dateMeta.year.slice(-2)}` : '—';
+      const circleText = milestone ? `★${shortYear}` : shortYear;
+
+      trackHtml += `
+        <div class="bio-htl-node ${isTop ? 'is-top' : 'is-bottom'}" data-year="${escapeHtml(dateMeta.year)}" style="--accent:${accent};--stem-h:${stemH}px;">
+          <span class="bio-htl-dot"></span>
+          <span class="bio-htl-stem"></span>
+          <button type="button" class="bio-htl-card" data-idx="${i}">
+            <div class="bio-htl-card-text">
+              <div class="bio-htl-date">${escapeHtml(dateMeta.display)}</div>
+              <div class="bio-htl-title">${title}</div>
+              ${excerpt ? `<div class="bio-htl-excerpt">${excerpt}</div>` : ''}
+              <div class="bio-htl-card-badges">${renderBadgesHtml((ev.tags || []).slice(0, 2))}</div>
+            </div>
+            <div class="bio-htl-circle">${escapeHtml(circleText)}</div>
+          </button>
+        </div>
+      `;
+    });
+
+    mainArea.innerHTML = `
+      <div class="bio-htl-shell">
+        <button type="button" class="bio-htl-nav-btn prev" id="bio-htl-prev" aria-label="Scroll left">‹</button>
+        <div class="bio-htl-scroller" id="bio-htl-scroller">
+          <div class="bio-htl-track">
+            <div class="bio-htl-spine"></div>
+            ${trackHtml}
+          </div>
+        </div>
+        <button type="button" class="bio-htl-nav-btn next" id="bio-htl-next" aria-label="Scroll right">›</button>
+      </div>
+    `;
+
+    const scroller = mainArea.querySelector('#bio-htl-scroller');
+    mainArea.querySelector('#bio-htl-prev')?.addEventListener('click', () => scroller?.scrollBy({ left: -560, behavior: 'smooth' }));
+    mainArea.querySelector('#bio-htl-next')?.addEventListener('click', () => scroller?.scrollBy({ left: 560, behavior: 'smooth' }));
+
+    mainArea.querySelector('#bio-predebut-toggle')?.addEventListener('click', () => {
+      state.preDebutExpanded = !state.preDebutExpanded;
+      renderContent(root);
+    });
+
+    mainArea.querySelectorAll('.bio-htl-card').forEach(card => {
+      card.addEventListener('click', () => openDetailModal(visibleItems[Number(card.dataset.idx)].ev));
+    });
+
+    yearPills.querySelectorAll('.bio-year-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        const y = pill.dataset.year;
+        state.activeYear = y;
+        yearPills.querySelectorAll('.bio-year-pill').forEach(p => p.classList.toggle('is-active', p.dataset.year === y));
+        const escYear = (typeof CSS !== 'undefined' && CSS.escape) ? CSS.escape(y) : y.replace(/"/g, '\\"');
+        const target = mainArea.querySelector(`.bio-htl-year-marker[data-year-marker="${escYear}"]`)
+          || mainArea.querySelector(`.bio-htl-node[data-year="${escYear}"]`);
+        if (target && scroller) {
+          scroller.scrollTo({ left: Math.max(0, target.offsetLeft - 36), behavior: 'smooth' });
+        }
+      });
+    });
+  }
+
+  function updateView(root) {
+    syncControls(root);
+    renderContent(root);
+  }
+
+  async function boot() {
+    const root = document.getElementById('biography-app');
+    if (!root || bootInFlight) return;
+    bootInFlight = true;
+    try {
+      injectStyles();
+      setupDetailModal();
+      if (state.events.length === 0) {
+        const res = await fetch(JSON_URL, { cache: 'no-cache' });
+        if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${JSON_URL}`);
+        const data = await res.json();
+        state.events = Array.isArray(data) ? data : (data.events || []);
+        state.allTags.clear();
+        state.events.forEach(ev => (ev.tags || []).forEach(tag => state.allTags.add(tag)));
+      }
+      renderShell(root);
+      updateView(root);
+    } catch (err) {
+      console.error('Failed to load biography data:', err);
+      root.innerHTML = `<div class="bio-empty" style="color:#ef4444;">Failed to load ${escapeHtml(JSON_URL)}</div>`;
+    } finally {
+      bootInFlight = false;
+    }
+  }
+
+  if (typeof document$ !== 'undefined' && document$.subscribe) {
+    document$.subscribe(() => { boot(); });
+  } else if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
   } else {
-    init();
+    boot();
   }
 })();

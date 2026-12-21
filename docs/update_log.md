@@ -1,5 +1,10 @@
 # <span style="color: blue;">**Update log**</span>
 
+## <span style="color: grey">Beta 1.0.10 - 17/11/2026</span>
+* Sorapa Pia Arena 2026 Updates
+* Goods page now in beta test
+* New WIP biography and pilgrimage map page
+
 ## <span style="color: grey">Beta 1.0.9 - 17/11/2026</span>
 * Sorapa Pia Arena 2026 Updates
 * Goods page now in beta test

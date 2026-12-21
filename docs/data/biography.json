@@ -1,137 +1,454 @@
-{
-  "events": [
-    {
-      "date": "2026-07-15",
-      "tags": [
-        "Release",
-        "Database"
-      ],
-      "title": {
-        "en": "Database Fan Site Launch",
-        "zh": "資料庫粉絲網站上線",
-        "ja": "データベースファンサイト開設"
-      },
-      "description": {
-        "en": "Released a comprehensive digital archive and community database featuring song metadata and timelines.",
-        "zh": "發布了一個包含歌曲元數據與時間軸的全面數位檔案與社群資料庫。",
-        "ja": "楽曲のメタデータやタイムラインを網羅した総合的なデジタルアーカイブとコミュニティデータベースを公開しました。"
-      },
-      "image": "",
-      "video": "",
-      "sources": [
-        {
-          "label": "GitHub Repository",
-          "url": "https://github.com"
-        }
-      ]
+[
+  {
+    "id": "dob-2000-05-15",
+    "date": "2000-05-15",
+    "dateDisplay": {
+      "en": "May 15, 2000",
+      "jp": "2000年5月15日",
+      "zh": "2000年5月15日"
     },
-    {
-      "date": "2025-11-01",
-      "tags": [
-        "project",
-        "development"
-      ],
-      "title": {
-        "en": "Project Milestone",
-        "ja": "プロジェクトのマイルストーン",
-        "zh": "專案里程碑"
-      },
-      "content": [
-        {
-          "type": "text",
-          "en": "<p>Here is an introduction paragraph.</p><ul><li>First key achievement</li><li>Second key achievement</li></ul>",
-          "ja": "<p>ここに紹介文が入ります。</p><ul><li>主要な成果 1</li><li>主要な成果 2</li></ul>",
-          "zh": "<p>這裡是介紹段落。</p><ul><li>第一項重要成果</li><li>第二項重要成果</li></ul>"
-        },
-        {
-          "type": "image",
-          "url": "../assets/cover_images/my_loving.png",
-          "size": "small",
-          "align": "center"
-        },
-        {
-          "type": "text",
-          "en": "Concluding remarks after the image.",
-          "ja": "画像後のまとめの言葉。",
-          "zh": "圖片後的結語。"
-        },
-        {
-          "type": "video",
-          "url": "../videos/demo-clip.mp4"
-        }
-      ],
-      "sources": [
-        {
-          "url": "https://github.com/TheIvan066/Soratomo_Fansite",
-          "label": {
-            "en": "GitHub Repository",
-            "ja": "GitHubリポジトリ",
-            "zh": "GitHub 專案庫"
-          }
-        },
-        {
-          "url": "https://soratomo-fansite.com",
-          "label": {
-            "en": "Live Website",
-            "ja": "公開サイト",
-            "zh": "正式網站"
-          }
-        }
-      ]
+    "era": "early-life",
+    "isUnclear": false,
+    "isMilestone": true,
+    "tags": ["life", "milestone"],
+    "title": {
+      "en": "Tokino Sora is Born",
+      "jp": "ときのそら誕生",
+      "zh": "時乃空出生"
     },
-    {
-      "date": "2026-09-01",
-      "tags": [
-        "project",
-        "development"
-      ],
-      "title": {
-        "en": "Project Milestone",
-        "ja": "プロジェクトのマイルストーン",
-        "zh": "專案里程碑"
+    "description": {
+      "en": "Sora is born in Japan. From a young age she loved singing and dancing to music on repeat while her mother did housework.",
+      "jp": "ときのそら誕生。幼い頃から音楽に合わせて歌ったり踊ったりすることが大好きだった。",
+      "zh": "時乃空出生。從小就非常喜歡在母親做家務時跟著重複播放的音樂唱歌跳舞。"
+    },
+    "media": [],
+    "sources": [
+      {
+        "label": {
+          "en": "Origin Story Stream",
+          "jp": "生い立ち配信",
+          "zh": "出身故事直播"
+        },
+        "url": "https://www.youtube.com/watch?v=KKZ124Y3Ixg"
+      }
+    ]
+  },
+  {
+    "id": "piano-2004-05-15",
+    "date": "2004-05-15",
+    "dateDisplay": {
+      "en": "May 15, 2004",
+      "jp": "2004年5月15日",
+      "zh": "2004年5月15日"
+    },
+    "era": "early-life",
+    "isUnclear": false,
+    "isMilestone": true,
+    "tags": ["music", "life"],
+    "title": {
+      "en": "Starts Learning Piano",
+      "jp": "ピアノを習い始める",
+      "zh": "開始學習鋼琴"
+    },
+    "description": {
+      "en": "At age 4, Sora begins learning the piano, which helped her develop relative pitch.",
+      "jp": "4歳からピアノを習い始め、これにより相対音感を身につけた。",
+      "zh": "4歲時開始學習鋼琴，並藉此培養出相對音感。"
+    },
+    "media": [
+      {
+        "type": "video",
+        "url": "https://www.youtube.com/live/0iJfc7DZqHo?t=517",
+        "caption": {
+          "en": "Sora talking about starting piano at age 4",
+          "jp": "4歳でピアノを始めた話をするそらちゃん",
+          "zh": "空醬談及4歲開始學鋼琴的經歷"
+        }
+      }
+    ],
+    "sources": [
+      {
+        "label": {
+          "en": "YouTube Stream (t=517)",
+          "jp": "YouTube配信 (t=517)",
+          "zh": "YouTube 直播 (t=517)"
+        },
+        "url": "https://www.youtube.com/live/0iJfc7DZqHo?si=3TZsNLDxfrCHrvpF&t=517"
       },
-      "content": [
-        {
-          "type": "text",
-          "en": "AAAA",
-          "ja": "ああああ",
-          "zh": "啊啊啊啊"
+      {
+        "label": {
+          "en": "Relative Pitch Stream",
+          "jp": "相対音感についての配信",
+          "zh": "相對音感直播"
         },
-        {
-          "type": "image",
-          "url": "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=800&q=80",
-          "size": "small",
-          "align": "left"
+        "url": "https://www.youtube.com/live/yriNgIwk2rA?si=IQWVE5U7lRbzVG3O&t=4949"
+      }
+    ]
+  },
+  {
+    "id": "proto-2017-03-06",
+    "date": "2017-03-06",
+    "dateDisplay": {
+      "en": "March 6, 2017",
+      "jp": "2017年3月6日",
+      "zh": "2017年3月6日"
+    },
+    "era": "pre-debut",
+    "isUnclear": false,
+    "isMilestone": true,
+    "tags": ["model", "milestone", "cover"],
+    "title": {
+      "en": "Prototype Design Commissioned",
+      "jp": "初期プロトタイプデザインの発注",
+      "zh": "委託製作初期原型設計"
+    },
+    "description": {
+      "en": "Cover Corp CEO Yagoo commissioned the prototype design for Sora, later shared publicly in September 2018.",
+      "jp": "カバー株式会社のYAGOOこと谷郷元昭がそらのプロトタイプデザインを発注。2018年9月に公開された。",
+      "zh": "Cover Corp 社長 Yagoo 委託製作時乃空的原型設計，該設計後來於 2018 年 9 月公開。"
+    },
+    "media": [],
+    "sources": [
+      {
+        "label": {
+          "en": "Yagoo's Tweet",
+          "jp": "YAGOOのツイート",
+          "zh": "Yagoo 的推文"
         },
-        {
-          "type": "text",
-          "en": "Concluding remarks after the image.",
-          "ja": "画像後のまとめの言葉。",
-          "zh": "圖片後的結語。"
+        "url": "https://x.com/tanigox/status/838750976144109569?s=20"
+      },
+      {
+        "label": {
+          "en": "Cover Corp Prototype Reveal",
+          "jp": "カバー公式プロトタイプ公開",
+          "zh": "Cover 官方原型公開"
         },
-        {
-          "type": "video",
-          "url": "../videos/demo-clip.mp4"
+        "url": "https://x.com/cover_corp/status/1039392123773059072?s=20"
+      }
+    ]
+  },
+  {
+    "id": "debut-2017-09-07",
+    "date": "2017-09-07",
+    "dateDisplay": {
+      "en": "September 7, 2017",
+      "jp": "2017年9月7日",
+      "zh": "2017年9月7日"
+    },
+    "era": "early-hololive",
+    "isUnclear": false,
+    "isMilestone": true,
+    "tags": ["debut", "stream", "milestone"],
+    "title": {
+      "en": "Official Debut & The 13 Knights",
+      "jp": "公式デビューと「13人の騎士」",
+      "zh": "正式出道與「圓桌13騎士」"
+    },
+    "description": {
+      "en": "Sora officially debuted on Niconico and uploaded archives to YouTube. Around 50 viewers attended, 13 of whom were not staff or acquaintances—later nicknamed the 13 Knights of the Round Table.",
+      "jp": "ニコニコ生放送で公式デビューし、YouTubeにアーカイブを投稿。約50人の視聴者のうち、関係者以外が13人おり、後に「13人の騎士」と呼ばれるようになった。",
+      "zh": "在 Niconico 正式出道並將存檔上傳至 YouTube。首播共有約 50 名觀眾，其中 13 位並非認識的人或工作人員，後來被稱為「圓桌 13 騎士」。"
+    },
+    "media": [
+      {
+        "type": "video",
+        "url": "https://www.youtube.com/watch?v=ZXF1SzAtFj8&t=248s",
+        "caption": {
+          "en": "First stream archive",
+          "jp": "初配信アーカイブ",
+          "zh": "首次直播存檔"
         }
-      ],
-      "sources": [
-        {
-          "url": "https://github.com/TheIvan066/Soratomo_Fansite",
-          "label": {
-            "en": "GitHub Repository",
-            "ja": "GitHubリポジトリ",
-            "zh": "GitHub 專案庫"
-          }
+      }
+    ],
+    "sources": [
+      {
+        "label": {
+          "en": "First Tweet",
+          "jp": "初ツイート",
+          "zh": "首次推文"
         },
-        {
-          "url": "https://soratomo-fansite.com",
-          "label": {
-            "en": "Live Website",
-            "ja": "公開サイト",
-            "zh": "正式網站"
-          }
+        "url": "https://x.com/tokino_sora/status/905613818872512512?s=20"
+      },
+      {
+        "label": {
+          "en": "13 Knights Story",
+          "jp": "13人の騎士のエピソード",
+          "zh": "13 騎士的故事"
+        },
+        "url": "https://www.youtube.com/watch?v=TD2S8NQm9as"
+      }
+    ]
+  },
+  {
+    "id": "xmas-miracle-2017-12-25",
+    "date": "2017-12-25",
+    "dateDisplay": {
+      "en": "December 25, 2017",
+      "jp": "2017年12月25日",
+      "zh": "2017年12月25日"
+    },
+    "era": "early-hololive",
+    "isUnclear": false,
+    "isMilestone": true,
+    "tags": ["stream", "milestone", "collab"],
+    "title": {
+      "en": "First YouTube Livestream & Christmas Miracle",
+      "jp": "YouTube初生配信とクリスマスの奇跡",
+      "zh": "YouTube 首次直播與聖誕奇蹟"
+    },
+    "description": {
+      "en": "During Sora's first YouTube livestream, Cyber Girl Siro experienced technical issues and redirected her viewers to Sora's stream, pushing Sora past 3,000 subscribers and catalyzing Cover Corp's pivot into a VTuber agency.",
+      "jp": "YouTubeでの初生配信中、電脳少女シロが機材トラブルで視聴者をそらの配信へ誘導。登録者数が3,000人を突破し、カバーがVTuber事務所へ本格転換するきっかけとなった。",
+      "zh": "在空醬首次 YouTube 直播期間，電腦少女小白因技術問題將觀眾引導至她的直播間，使訂閱數突破 3,000 人，成為 Cover 轉型為 VTuber 事務所的重要契機。"
+    },
+    "media": [
+      {
+        "type": "video",
+        "url": "https://www.youtube.com/live/MT0fADHhcA4",
+        "caption": {
+          "en": "Christmas Livestream Archive",
+          "jp": "クリスマス配信アーカイブ",
+          "zh": "聖誕直播存檔"
         }
-      ]
-    }
-  ]
-}
+      }
+    ],
+    "sources": [
+      {
+        "label": {
+          "en": "YouTube Christmas Stream",
+          "jp": "YouTubeクリスマス配信",
+          "zh": "YouTube 聖誕直播"
+        },
+        "url": "https://www.youtube.com/live/MT0fADHhcA4?si=yd-K9tPV8shszyrO"
+      }
+    ]
+  },
+  {
+    "id": "model-2018-05-03",
+    "date": "2018-05-03",
+    "dateDisplay": {
+      "en": "May 3, 2018",
+      "jp": "2018年5月3日",
+      "zh": "2018年5月3日"
+    },
+    "era": "early-hololive",
+    "isUnclear": false,
+    "isMilestone": true,
+    "tags": ["model", "outfit", "milestone"],
+    "title": {
+      "en": "Iconic Blue Standard 3D Model Debut",
+      "jp": "象徴的な青の通常衣装3Dモデルお披露目",
+      "zh": "標誌性藍色標準 3D 模型公開"
+    },
+    "description": {
+      "en": "Sora revealed the first version of her iconic blue idol outfit designed by Ordan-sensei, featuring the star hairpin and red ribbon.",
+      "jp": "おるだん先生デザインの星ヘアピンと赤いリボンが特徴的な、青を基調とした通常衣装3Dモデルをお披露目。",
+      "zh": "公開由 Ordan 老師設計、帶有星星髮夾與紅色緞帶的標誌性藍色標準 3D 模型。"
+    },
+    "media": [
+      {
+        "type": "video",
+        "url": "https://www.youtube.com/watch?v=N3D9zWF_FjE",
+        "caption": {
+          "en": "3D Model Reveal Stream",
+          "jp": "新3Dモデルお披露目配信",
+          "zh": "新 3D 模型公開直播"
+        }
+      }
+    ],
+    "sources": [
+      {
+        "label": {
+          "en": "Ordan-sensei Character Sheet",
+          "jp": "おるだん先生デザイン資料",
+          "zh": "Ordan 老師設定圖"
+        },
+        "url": "https://x.com/ordan/status/991999133840953346?s=20"
+      }
+    ]
+  },
+  {
+    "id": "unscripted-2019-06",
+    "date": "2019-06-01",
+    "dateDisplay": {
+      "en": "June 2019 (Unclear exact day)",
+      "jp": "2019年6月（詳細日付不明）",
+      "zh": "2019年6月（具體日期不詳）"
+    },
+    "era": "music-college",
+    "isUnclear": true,
+    "isMilestone": true,
+    "tags": ["stream", "milestone"],
+    "title": {
+      "en": "Transition to Unscripted Home Streams",
+      "jp": "台本なしの自宅配信へ移行",
+      "zh": "轉為無劇本居家直播"
+    },
+    "description": {
+      "en": "Sora transitioned from loosely scripted studio broadcasts to streaming freely from home, allowing her to speak more candidly.",
+      "jp": "緩い台本のあるスタジオ配信から自宅での自由な配信スタイルへ移行し、より素直に話せるようになった。",
+      "zh": "從有鬆散劇本的攝影棚直播轉為在家自由開台，得以更坦率地與觀眾交流。"
+    },
+    "media": [
+      {
+        "type": "video",
+        "url": "https://www.youtube.com/watch?v=2fD-ojCOKqQ",
+        "caption": {
+          "en": "Clip discussing scripted vs unscripted era",
+          "jp": "台本時代についての切り抜き",
+          "zh": "談論劇本時期的精華片段"
+        }
+      }
+    ],
+    "sources": [
+      {
+        "label": {
+          "en": "YouTube Clip",
+          "jp": "YouTube切り抜き",
+          "zh": "YouTube 精華片段"
+        },
+        "url": "https://www.youtube.com/watch?v=2fD-ojCOKqQ"
+      }
+    ]
+  },
+  {
+    "id": "1m-subs-2022-07-27",
+    "date": "2022-07-27",
+    "dateDisplay": {
+      "en": "July 27, 2022",
+      "jp": "2022年7月27日",
+      "zh": "2022年7月27日"
+    },
+    "era": "rookie-idol",
+    "isUnclear": false,
+    "isMilestone": true,
+    "tags": ["milestone", "youtube"],
+    "title": {
+      "en": "1 Million YouTube Subscribers",
+      "jp": "YouTube登録者数100万人突破",
+      "zh": "YouTube 訂閱數突破 100 萬"
+    },
+    "description": {
+      "en": "Sora's YouTube channel surpassed 1 million subscribers. She held a commemorative stream looking back on her debut.",
+      "jp": "YouTubeチャンネル登録者数が100万人を突破。デビュー当時を振り返る記念配信を実施した。",
+      "zh": "時乃空的 YouTube 頻道突破 100 萬訂閱，並舉行回顧出道歷程的紀念直播。"
+    },
+    "media": [
+      {
+        "type": "video",
+        "url": "https://www.youtube.com/watch?v=u4q18FZeR-0",
+        "caption": {
+          "en": "1 Million Subscribers Celebration Stream",
+          "jp": "100万人突破記念配信",
+          "zh": "100萬訂閱紀念直播"
+        }
+      }
+    ],
+    "sources": [
+      {
+        "label": {
+          "en": "Celebration Tweet",
+          "jp": "記念ツイート",
+          "zh": "紀念推文"
+        },
+        "url": "https://x.com/tokino_sora/status/1552283012481847297?s=20"
+      }
+    ]
+  },
+  {
+    "id": "9th-anniv-2026-09-07",
+    "date": "2026-09-07",
+    "dateDisplay": {
+      "en": "September 7, 2026",
+      "jp": "2026年9月7日",
+      "zh": "2026年9月7日"
+    },
+    "era": "veteran-idol",
+    "isUnclear": false,
+    "isMilestone": true,
+    "tags": ["model", "anniversary", "milestone"],
+    "title": {
+      "en": "9th Anniversary & Major Model Revamp",
+      "jp": "9周年記念・通常衣装モデル刷新",
+      "zh": "9 週年紀念與模型全面翻新"
+    },
+    "description": {
+      "en": "Entering her 10th year, Sora held a 3D anniversary stream revealing a revamped default outfit with a black-and-white aesthetic, along with updated banners and logo.",
+      "jp": "10年目に突入し、黒と白を基調とした新しい通常衣装モデルを3D配信でお披露目。バナーとロゴも刷新された。",
+      "zh": "邁入第 10 年，在 3D 紀念直播中公開全新黑白配色預設服裝模型，並更新了頻道橫幅與標誌。"
+    },
+    "media": [
+      {
+        "type": "video",
+        "url": "https://www.youtube.com/watch?v=t38GnSLYjpE&t=1s",
+        "caption": {
+          "en": "9th Anniversary 3D Stream",
+          "jp": "9周年記念3D配信",
+          "zh": "9 週年紀念 3D 直播"
+        }
+      }
+    ],
+    "sources": [
+      {
+        "label": {
+          "en": "Ordan-sensei Design Post",
+          "jp": "おるだん先生デザイン投稿",
+          "zh": "Ordan 老師設計貼文"
+        },
+        "url": "https://x.com/ordan/status/2097253855457354141?s=20"
+      }
+    ]
+  },
+  {
+    "id": "everyday-of-light-2026-11-07",
+    "date": "2026-11-07",
+    "dateDisplay": {
+      "en": "November 7, 2026",
+      "jp": "2026年11月7日",
+      "zh": "2026年11月7日"
+    },
+    "era": "veteran-idol",
+    "isUnclear": false,
+    "isMilestone": true,
+    "tags": ["concert", "milestone", "music"],
+    "title": {
+      "en": "9th Anniversary Concert 'Everyday of Light' & Yokohama Arena Announcement",
+      "jp": "9周年記念ライブ「Everyday of Light」・横浜アリーナ公演発表",
+      "zh": "9 週年演唱會「Everyday of Light」與橫濱體育館公演發表"
+    },
+    "description": {
+      "en": "Sora performed her sold-out 9th anniversary solo concert at Pia Arena MM, featuring Riona as a surprise guest and a piano-and-vocal segment. During the night stage, her 10th anniversary concert at Yokohama Arena (Dec 17–18, 2027) was officially announced.",
+      "jp": "ぴあアリーナMMにて満員御礼の9周年記念ライブを開催。リオナがサプライズ出演し、ピアノ弾き語りコーナーも披露。夜公演にて2027年12月17〜18日の横浜アリーナ公演が発表された。",
+      "zh": "於 Pia Arena MM 舉行門票售罄的 9 週年個人演唱會，邀請 Riona 作為驚喜嘉賓並設有鋼琴自彈自唱環節。晚場正式宣布將於 2027 年 12 月 17–18 日登上橫濱體育館開唱。"
+    },
+    "media": [
+      {
+        "type": "video",
+        "url": "https://youtu.be/Nrfp8k_CPR8",
+        "caption": {
+          "en": "Yokohama Arena Announcement Teaser",
+          "jp": "横浜アリーナ公演発表映像",
+          "zh": "橫濱體育館公演發表預告"
+        }
+      }
+    ],
+    "sources": [
+      {
+        "label": {
+          "en": "Official Concert Site",
+          "jp": "公式ライブ特設サイト",
+          "zh": "官方演唱會特設網站"
+        },
+        "url": "https://tokinosora-live.com/sorapa2026-pia-arena-mm/"
+      },
+      {
+        "label": {
+          "en": "Announcement Video",
+          "jp": "発表映像",
+          "zh": "發表影片"
+        },
+        "url": "https://youtu.be/Nrfp8k_CPR8?si=xCFe8wI9YQWE8NLY"
+      }
+    ]
+  }
+]

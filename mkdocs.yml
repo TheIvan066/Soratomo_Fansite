@@ -46,6 +46,7 @@ extra_javascript:
   - js/goods_config.js
   - js/goods.js
   - js/biography.js
+  - js/pilgrimage.js
   - js/header_fix_temp.js
 
 nav:
@@ -202,5 +203,7 @@ nav:
       - 'BEEP BEEP':
           - 'BEEP BEEP': songs/beep_beep.md
   - '🛍️ 公式商品 Goods (Beta!!)': goods/goods_index.md
+  - '🗺️ 聖地巡禮地圖 Pilgrimage Map (WIP!!)': pilgrimage/pilgrimage.md
+  - '📖 活動年表 Biography (WIP!!)': biography/biography.md
   - '⚖️ 免責条項 Disclaimer': disclaimer.md
   - 'Update Log (English Only)': update_log.md

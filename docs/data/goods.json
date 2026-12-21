@@ -43891,5 +43891,35 @@
       "ja": "「hololive Dreams OFFICIAL POP UP SHOP」東京駅一番街 hololive production official shop 特典 滑り止めシート",
       "zh": "「hololive Dreams OFFICIAL POP UP SHOP」東京車站一番街 hololive production official shop 特典 防滑墊"
     }
+  },
+  {
+    "releaseDate": "2023/02/25",
+    "msrp": "-1",
+    "description": {
+      "en": "",
+      "ja": "",
+      "zh": ""
+    },
+    "links": [
+      {
+        "label": {
+          "en": "Official Link",
+          "ja": "公式リンク",
+          "zh": "官方連結"
+        },
+        "url": "https://tokinosora-fc.com/video/smzqyE3tUrNmZwHTt8qPqGiP"
+      }
+    ],
+    "pictureUrl": "/assets/goods_images/20230225_1441_93c27d2d2b.png",
+    "tags": [
+      "fanclub",
+      "others",
+      "signed_handwritten"
+    ],
+    "name": {
+      "en": "Souvenir from the Kanazawa trip - Chopsitcks",
+      "ja": "金沢旅行のお土産 お箸",
+      "zh": "金澤旅行手信 筷子"
+    }
   }
 ]
