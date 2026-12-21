@@ -71,7 +71,7 @@ const TAG_SUBGROUPS = {
         color: { bg: '#0d9488', text: '#ffffff' },
         gradient: { start: '#99f6e4', end: '#115e59' },
         icon: '✨',
-        tags: ['album_release', 'fanclub', 'watanuki', 'hololive_city_24', 'hololive_alt', 'error_hololive', 'earth', 'collab', 'overseas_only']
+        tags: ['album_release', 'fanclub', 'watanuki', 'hololive_city_24', 'hololive_alt', 'error_hololive', 'earth', 'dreams', 'collab', 'overseas_only']
     },
     bonuses_signatures: {
         category: 'item',
@@ -98,7 +98,7 @@ const TAG_SUBGROUPS = {
         tags: [
             'penlights', 'cards_postcards', 'tickets', 'tapestries', 'posters',
             'acrylic_stands', 'acrylic_panels', 'keyholders', 'button_badges',
-            'badges', 'shikishi_boards', 'figures', 'art', 'uchiwa_fans'
+            'badges', 'shikishi_boards', 'figures', 'art', 'uchiwa_fans', 'confetti'
         ]
     },
     clothings: {
@@ -178,6 +178,7 @@ const TAG_ICONS = {
     error_hololive: '🥶',
     earth: '🌍',
     collab: '🤝',
+    dreams: '🏰',
     overseas_only: '✈️',
     purchase_bonus: '🎁',
     signed_handwritten: '✒️',
@@ -197,6 +198,7 @@ const TAG_ICONS = {
     figures: '🗿',
     art: '🖼️',
     shikishi_boards: '📜',
+    confetti: '🎊',
     showcase_frames_stands: '🗃️',
     caps_hats: '🧢',
     scarves: '🧣',
@@ -384,6 +386,7 @@ const goodsDict = {
             'error_hololive': 'Hololive ERROR',
             'hololive_city_24': 'Hololive CITY \'24',
             'earth': 'Holoearth',
+            'dreams': 'Hololive Dreams',
             'watanuki': 'Watanuki-san Chi Series',
             'collab': 'Collab',
             'overseas_only': 'Overseas Only',
@@ -435,6 +438,7 @@ const goodsDict = {
             'books': 'Books / Bookmarks / Book Related',
             'art': 'Art Panels / Canvas Boards',
             'shikishi_boards': 'Shikishi Boards',
+            'confetti': 'Confetti',
             'gachas_kujis': 'Gachas / Kujis',
             'uchiwa_fans': 'Uchiwa Fans',
             'coasters': 'Coasters',
@@ -588,6 +592,7 @@ const goodsDict = {
             'error_hololive': 'Hololive ERROR',
             'hololive_city_24': 'Hololive CITY \'24',
             'earth': 'Holoearth',
+            'dreams': 'Hololive Dreams',
             'watanuki': '四月一日さん家シリーズ',
             'collab': 'コラボ',
             'overseas_only': '海外限定',
@@ -639,6 +644,7 @@ const goodsDict = {
             'books': '本・しおり・本類関連',
             'art': '複製原画',
             'shikishi_boards': '色紙',
+            'confetti': '銀テープ',
             'gachas_kujis': 'ガチャ・くじ',
             'uchiwa_fans': 'うちわ',
             'coasters': 'コースター',
@@ -791,6 +797,7 @@ const goodsDict = {
             'error_hololive': 'Hololive ERROR',
             'hololive_city_24': 'Hololive CITY \'24',
             'earth': 'Holoearth',
+            'dreams': 'Hololive Dreams',
             'watanuki': '四月一日三姐妹之家庭故事',
             'collab': '聯動',
             'overseas_only': '海外限定',
@@ -842,6 +849,7 @@ const goodsDict = {
             'books': '書 / 書簽 / 書本相關',
             'art': '複製原畫',
             'shikishi_boards': '色紙',
+            'confetti': '彩帶',
             'gachas_kujis': '扭蛋 / 一番賞',
             'uchiwa_fans': '扇',
             'coasters': '杯墊',
