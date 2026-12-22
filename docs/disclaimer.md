@@ -48,3 +48,4 @@
 
 * **Call charts:** With reference to Twitter **@jokexe** and various livestreams
 * **Images:** ときのそら 【Short.ver】はじめまして！自己紹介のそら【お初です】
+* **Biogrpahy** Made with the help with @tanv0ltz's Sora Timeline

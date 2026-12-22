@@ -157,10 +157,23 @@
     const style = document.createElement("style");
     style.id = "pilgrimage-styles";
     style.textContent = `
+      .md-content__inner > h1:first-of-type { display: none; }
       #pilgrimage-app { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; overflow-x: hidden; }
       .pilgrimage-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.65rem; }
-      .pilgrimage-title { margin: 0; font-size: 1.5rem; font-weight: 800; color: #f8fafc; line-height: 1.25; }
-      .pilgrimage-subtitle { margin: 0.2rem 0 0; font-size: 0.85rem; color: #94a3b8; }
+      #pilgrimage-app .pilgrimage-title {
+        margin: 0 !important;
+        font-size: 1.5rem !important;
+        font-weight: 800 !important;
+        color: #ffffff !important;
+        line-height: 1.25 !important;
+        letter-spacing: -0.01em;
+      }
+      #pilgrimage-app .pilgrimage-subtitle {
+        margin: 0.25rem 0 0 !important;
+        font-size: 0.85rem !important;
+        font-weight: 600 !important;
+        color: #cbd5e1 !important;
+      }
       .pilgrimage-lang-group { display: inline-flex; align-items: center; gap: 0.25rem; background: rgba(15, 23, 42, 0.75); border: 1px solid #334155; border-radius: 0.375rem; padding: 0.2rem; }
       .pilgrimage-lang-btn { border: none; border-radius: 0.25rem; padding: 0.28rem 0.65rem; font-size: 0.75rem; font-weight: 700; cursor: pointer; background: transparent; color: #9ca3af; transition: background-color 0.15s ease, color 0.15s ease; }
       .pilgrimage-lang-btn.is-active { background: #ffffff; color: #000000; }
@@ -199,7 +212,8 @@
       .pilgrimage-popup-desc { margin: 0 0 0.5rem; line-height: 1.4; }
       .pilgrimage-popup-link { font-weight: 700; color: #0284c7; text-decoration: none; }
       @media (max-width: 640px) {
-        .pilgrimage-title { font-size: 1.2rem; }
+        #pilgrimage-app .pilgrimage-title { font-size: 1.2rem !important; margin-bottom: 0.25rem !important; }
+        #pilgrimage-app .pilgrimage-subtitle { font-size: 0.8rem !important; }
         .pilgrimage-map-shell { height: 420px; }
         .pilgrimage-tag-btn { font-size: 0.65rem; padding: 0.16rem 0.38rem; }
       }

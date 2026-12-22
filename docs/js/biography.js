@@ -5,8 +5,8 @@
 
   const UI_DICT = {
     en: {
-      title: 'Biography Directory',
-      subtitle: '',
+      title: 'Biography',
+      subtitle: 'Made with the help of @tanv0ltz. Translations might not be accurate.',
       searchPlaceholder: 'Search events, tags, dates... (use !term to exclude)',
       caseSensitive: 'Case Sensitive',
       milestonesOnly: '★ Milestones Only',
@@ -34,31 +34,23 @@
         milestone: 'Milestone',
         life: 'Life',
         debut: 'Debut',
-        stream: 'Stream',
-        model: 'Model',
-        cover: 'Cover',
-        release: 'Release',
+        model: 'Model & Outfits',
+        album: 'Music & Releases',
         live: 'Live',
         collab: 'Collab',
         media: 'Media',
         event: 'Event',
-        award: 'Award',
-        fansite: 'Fan Site',
-        board_game: 'Board Game',
-        mapping: 'GIS Mapping',
-        development: 'Development',
-        music: 'Music',
-        literature: 'Literature',
-        project: 'Project',
-        database: 'Database',
-        python: 'Python',
-        qgis: 'QGIS',
-        mahjong: 'Mahjong'
+        birthday: 'Birthday',
+        anniversary: 'Anniversary',
+        hololive: 'Hololive',
+        subscribers: 'Subscribers',
+        games: 'Games',
+        others: 'Others'
       }
     },
     ja: {
-      title: 'バイオグラフィディレクトリ',
-      subtitle: '',
+      title: 'バイオグラフィ',
+      subtitle: '@tanv0ltz のご協力でお届けしています。翻訳は修正中のため、間違っている可能性があります。',
       searchPlaceholder: 'イベント、タグ、日付を検索（「!」で除外）',
       caseSensitive: '大小文字区別',
       milestonesOnly: '★ マイルストーンのみ',
@@ -86,31 +78,23 @@
         milestone: 'マイルストーン',
         life: 'ライフ',
         debut: 'デビュー',
-        stream: '配信',
-        model: 'モデル',
-        cover: 'カバー',
-        release: 'リリース',
+        model: 'モデル・衣装',
+        album: '音楽・リリース',
         live: 'ライブ',
         collab: 'コラボ',
         media: 'メディア',
         event: 'イベント',
-        award: '受賞',
-        fansite: 'ファンサイト',
-        board_game: 'ボードゲーム',
-        mapping: 'GISマッピング',
-        development: '開発',
-        music: '音楽',
-        literature: '文学',
-        project: 'プロジェクト',
-        database: 'データベース',
-        python: 'Python',
-        qgis: 'QGIS',
-        mahjong: '麻雀'
+        birthday: '誕生日',
+        anniversary: '記念日',
+        hololive: 'ホロライブ',
+        subscribers: '登録者数',
+        games: 'ゲーム',
+        others: 'その他'
       }
     },
     zh: {
-      title: '傳記目錄',
-      subtitle: '',
+      title: '活動年表',
+      subtitle: '鳴謝 @tanv0ltz 協力製作。翻譯可能有錯。',
       searchPlaceholder: '搜尋事件、標籤、日期（使用「!」可排除）',
       caseSensitive: '區分大小寫',
       milestonesOnly: '★ 僅顯示里程碑',
@@ -138,54 +122,54 @@
         milestone: '里程碑',
         life: '生活',
         debut: '出道',
-        stream: '直播',
-        model: '模組',
-        cover: '翻唱',
-        release: '發布',
+        model: '模組與服裝',
+        album: '音樂與發行',
         live: 'Live',
-        collab: '聯動',
+        collab: '聯動與合作',
         media: '媒體',
         event: '活動',
-        award: '獎項',
-        fansite: '粉絲網站',
-        board_game: '桌上遊戲',
-        mapping: 'GIS地圖',
-        development: '開發',
-        music: '音樂',
-        literature: '文學',
-        project: '專案',
-        database: '資料庫',
-        python: 'Python',
-        qgis: 'QGIS',
-        mahjong: '麻雀'
+        birthday: '生日',
+        anniversary: '週年紀念',
+        hololive: 'Hololive',
+        subscribers: '訂閱數',
+        games: '遊戲',
+        others: '其他'
       }
     }
   };
 
-  const BIO_TAG_COLORS = {
+   const BIO_TAG_COLORS = {
     milestone: { bg: '#ec4899', text: '#ffffff' },
     life: { bg: '#14b8a6', text: '#0f172a' },
     debut: { bg: '#f43f5e', text: '#ffffff' },
-    stream: { bg: '#3b82f6', text: '#ffffff' },
     model: { bg: '#8b5cf6', text: '#ffffff' },
-    cover: { bg: '#f59e0b', text: '#0f172a' },
-    release: { bg: '#7c3aed', text: '#ffffff' },
+    album: { bg: '#7c3aed', text: '#ffffff' },
     live: { bg: '#6366f1', text: '#ffffff' },
     collab: { bg: '#0d9488', text: '#ffffff' },
     media: { bg: '#0284c7', text: '#ffffff' },
     event: { bg: '#06b6d4', text: '#0f172a' },
-    award: { bg: '#eab308', text: '#0f172a' },
-    fansite: { bg: '#e0dfff', text: '#0f172a' },
-    board_game: { bg: '#475569', text: '#ffffff' },
-    mapping: { bg: '#2dd4bf', text: '#0f172a' },
-    development: { bg: '#818cf8', text: '#0f172a' },
-    music: { bg: '#a78bfa', text: '#0f172a' },
-    literature: { bg: '#f59e0b', text: '#0f172a' },
-    project: { bg: '#38bdf8', text: '#0f172a' },
-    database: { bg: '#60a5fa', text: '#0f172a' },
-    python: { bg: '#3776ab', text: '#ffffff' },
-    qgis: { bg: '#589632', text: '#ffffff' },
-    mahjong: { bg: '#10b981', text: '#0f172a' }
+    birthday: { bg: '#f59e0b', text: '#0f172a' },
+    anniversary: { bg: '#eab308', text: '#0f172a' },
+    hololive: { bg: '#38bdf8', text: '#0f172a' },
+    subscribers: { bg: '#3b82f6', text: '#ffffff' },
+    games: { bg: '#10b981', text: '#0f172a' },
+    others: { bg: '#64748b', text: '#ffffff' }
+  };
+
+   const TAG_CANONICAL_MAP = {
+    major_milestone: 'milestone',
+    minor_milestone: null,
+    life_events: 'life',
+    event_appearance: 'event',
+    host_mc: 'event',
+    tournament: 'event',
+    model_upgrade: 'model',
+    outfits: 'model',
+    sponsors: 'collab',
+    original_song: 'album',
+    radio_tv_news: 'media',
+    magazine_manga_books: 'media',
+    game: 'games'
   };
 
   let state = {
@@ -206,7 +190,8 @@
     activeYear: null,
     activeModalEvent: null,
     events: [],
-    allTags: new Set()
+    allTags: new Set(),
+    tagTranslations: {}
   };
 
   let bootInFlight = false;
@@ -234,17 +219,30 @@
     return (tmp.textContent || tmp.innerText || '').trim();
   }
 
-  function getTagConfig(tag) {
+  function getCanonicalTag(tag) {
     const key = String(tag || '').trim().toLowerCase();
+    if (!key || key === '/') return null;
+    if (Object.prototype.hasOwnProperty.call(TAG_CANONICAL_MAP, key)) {
+      return TAG_CANONICAL_MAP[key];
+    }
+    return key;
+  }
+
+  function getTagConfig(tag) {
+    const key = getCanonicalTag(tag);
     return BIO_TAG_COLORS[key] || { bg: '#64748b', text: '#ffffff' };
   }
 
   function getLocalizedTag(tag) {
-    const key = String(tag || '').trim().toLowerCase();
-    return UI_DICT[state.lang]?.tags?.[key] || UI_DICT.en?.tags?.[key] || tag;
+    const key = getCanonicalTag(tag);
+    if (!key) return '';
+    return UI_DICT[state.lang]?.tags?.[key]
+      || UI_DICT.en?.tags?.[key]
+      || state.tagTranslations?.[key]?.[state.lang]
+      || state.tagTranslations?.[key]?.en
+      || key;
   }
 
-  // Checks ja/jp and zh/zh-tw/zh-hant/zh-cn to handle variant JSON language keys
   function getLocalizedText(field) {
     if (!field) return '';
     if (typeof field === 'string') return field;
@@ -298,7 +296,10 @@
 
   function isMilestone(ev) {
     if (ev.milestone === true) return true;
-    return Array.isArray(ev.tags) && ev.tags.some(tag => String(tag).toLowerCase() === 'milestone');
+    return Array.isArray(ev.tags) && ev.tags.some(tag => {
+      const t = String(tag).toLowerCase();
+      return t === 'milestone' || t === 'major_milestone';
+    });
   }
 
   function isPreDebut(dateMeta) {
@@ -311,18 +312,108 @@
     return firstTag ? getTagConfig(firstTag).bg : '#38bdf8';
   }
 
+    function parseYouTubeStartSeconds(raw) {
+    if (!raw) return 0;
+    const str = String(raw).trim().toLowerCase();
+    if (/^\d+$/.test(str)) return Number(str);
+    let total = 0;
+    const h = str.match(/(\d+)h/);
+    const m = str.match(/(\d+)m/);
+    const s = str.match(/(\d+)s/);
+    if (h) total += Number(h[1]) * 3600;
+    if (m) total += Number(m[1]) * 60;
+    if (s) total += Number(s[1]);
+    return total;
+  }
+
   function getYouTubeEmbedUrl(url) {
     if (!url) return '';
-    if (url.includes('/embed/')) return url;
-    let videoId = '';
-    if (url.includes('youtu.be/')) videoId = url.split('youtu.be/')[1].split('?')[0];
-    else if (url.includes('watch?v=')) videoId = url.split('watch?v=')[1].split('&')[0];
-    return videoId ? `https://www.youtube.com/embed/${videoId}` : url;
+    try {
+      const parsed = new URL(url);
+      const host = parsed.hostname.replace(/^www\./, '');
+      let videoId = '';
+
+      if (host === 'youtu.be') {
+        videoId = parsed.pathname.slice(1).split('/')[0];
+      } else if (host.endsWith('youtube.com')) {
+        if (parsed.pathname.startsWith('/embed/')) {
+          videoId = parsed.pathname.split('/embed/')[1].split('/')[0];
+        } else if (parsed.pathname.startsWith('/live/')) {
+          videoId = parsed.pathname.split('/live/')[1].split('/')[0];
+        } else if (parsed.pathname.startsWith('/shorts/')) {
+          videoId = parsed.pathname.split('/shorts/')[1].split('/')[0];
+        } else {
+          videoId = parsed.searchParams.get('v') || '';
+        }
+      }
+
+      if (!videoId) return url;
+
+      const startRaw = parsed.searchParams.get('t') || parsed.searchParams.get('start');
+      const startSec = parseYouTubeStartSeconds(startRaw);
+      const params = new URLSearchParams();
+      if (startSec > 0) params.set('start', String(startSec));
+
+      const qs = params.toString();
+      return `https://www.youtube.com/embed/${videoId}${qs ? `?${qs}` : ''}`;
+    } catch {
+      return url;
+    }
   }
 
   function isYouTubeUrl(url) {
     return typeof url === 'string' && (url.includes('youtube.com') || url.includes('youtu.be'));
   }
+
+  function getYouTubeVideoId(url) {
+    if (!url) return '';
+    try {
+      const parsed = new URL(url);
+      const host = parsed.hostname.replace(/^www\./, '');
+      if (host === 'youtu.be') {
+        return parsed.pathname.slice(1).split('/')[0] || '';
+      }
+      if (host.endsWith('youtube.com')) {
+        if (parsed.pathname.startsWith('/embed/')) return parsed.pathname.split('/embed/')[1].split('/')[0] || '';
+        if (parsed.pathname.startsWith('/live/')) return parsed.pathname.split('/live/')[1].split('/')[0] || '';
+        if (parsed.pathname.startsWith('/shorts/')) return parsed.pathname.split('/shorts/')[1].split('/')[0] || '';
+        return parsed.searchParams.get('v') || '';
+      }
+      return '';
+    } catch {
+      return '';
+    }
+  }
+
+  function getEventThumbnail(ev) {
+    if (Array.isArray(ev.content)) {
+      for (const block of ev.content) {
+        if (block.type === 'image' && block.url) {
+          return { url: block.url, alt: block.alt || '', isVideo: false };
+        }
+        if (block.type === 'video' && block.url && isYouTubeUrl(block.url)) {
+          const vid = getYouTubeVideoId(block.url);
+          if (vid) return { url: `https://img.youtube.com/vi/${vid}/hqdefault.jpg`, alt: '', isVideo: true };
+        }
+      }
+    } else {
+      const imgs = ev.images || (ev.image ? [ev.image] : []);
+      for (const img of imgs) {
+        const url = typeof img === 'string' ? img : img?.url;
+        if (url) return { url, alt: '', isVideo: false };
+      }
+      const vids = ev.videos || (ev.video ? [ev.video] : []);
+      for (const vid of vids) {
+        const url = typeof vid === 'string' ? vid : vid?.url;
+        if (url && isYouTubeUrl(url)) {
+          const id = getYouTubeVideoId(url);
+          if (id) return { url: `https://img.youtube.com/vi/${id}/hqdefault.jpg`, alt: '', isVideo: true };
+        }
+      }
+    }
+    return null;
+  }
+
 
   function buildEventBodyHtml(ev, title) {
     let bodyHtml = '';
@@ -383,12 +474,32 @@
     const style = document.createElement('style');
     style.id = 'bio-h-styles';
     style.textContent = `
+      .md-content__inner > h1:first-of-type { display: none; }
       #biography-app { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; color: #f8fafc; font-family: ui-sans-serif, system-ui, sans-serif; }
-      .bio-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.65rem; }
-      .bio-title { margin: 0; font-size: 1.5rem; font-weight: 800; color: #f8fafc; line-height: 1.25; }
-      .bio-subtitle { margin: 0.2rem 0 0; font-size: 0.82rem; color: #94a3b8; }
-
-      /* Segmented Toggle Groups (Language & View Switch) */
+      .bio-topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding-bottom: 0.85rem;
+        margin-bottom: 0.9rem;
+        border-bottom: 1px solid #334155;
+      }
+      .bio-title {
+        margin: 0;
+        font-size: 1.85rem;
+        font-weight: 800;
+        color: #ffffff;
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+      }
+      .bio-subtitle {
+        margin: 0.2rem 0 0;
+        font-size: 0.8rem;
+        color: #94a3b8;
+      }
+      
       .bio-lang-group, .bio-view-switch { display: inline-flex; align-items: center; gap: 0.2rem; background: rgba(15, 23, 42, 0.9); border: 1px solid #475569; border-radius: 0.45rem; padding: 0.2rem; }
       .bio-lang-btn, .bio-switch-btn { border: none; border-radius: 0.3rem; padding: 0.3rem 0.72rem; font-size: 0.76rem; font-weight: 800; cursor: pointer; background: transparent; color: #cbd5e1; white-space: nowrap; transition: background-color 0.15s ease, color 0.15s ease; }
       .bio-lang-btn:hover, .bio-switch-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
@@ -419,34 +530,39 @@
       .bio-year-pill:hover { border-color: #38bdf8; color: #f8fafc; }
       .bio-year-pill.is-active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
 
-      /* Horizontal Timeline Shell */
       .bio-htl-shell { position: relative; border: 1px solid #334155; border-radius: 0.65rem; background: #0f172a; overflow: hidden; }
       .bio-htl-nav-btn { position: absolute; top: 50%; transform: translateY(-50%); z-index: 12; width: 34px; height: 52px; border-radius: 0.45rem; border: 1px solid #475569; background: rgba(15, 23, 42, 0.88); color: #f8fafc; font-size: 1.25rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45); }
       .bio-htl-nav-btn:hover { background: #2563eb; border-color: #60a5fa; }
       .bio-htl-nav-btn.prev { left: 8px; }
       .bio-htl-nav-btn.next { right: 8px; }
 
-      .bio-htl-scroller { overflow-x: auto; overflow-y: hidden; padding: 1.5rem 3.5rem; scroll-behavior: smooth; scrollbar-color: #475569 #0f172a; scrollbar-width: thin; }
-      .bio-htl-scroller::-webkit-scrollbar { height: 8px; }
+      .bio-htl-scroller {
+        overflow-x: auto;
+        overflow-y: auto;
+        max-height: 75vh;
+        padding: 1.5rem 3.5rem;
+        scroll-behavior: smooth;
+        scrollbar-color: #475569 #0f172a;
+        scrollbar-width: thin;
+      }
+      .bio-htl-scroller::-webkit-scrollbar { height: 8px; width: 8px; }
       .bio-htl-scroller::-webkit-scrollbar-track { background: #0f172a; }
       .bio-htl-scroller::-webkit-scrollbar-thumb { background: #475569; border-radius: 999px; }
 
-      .bio-htl-track { position: relative; display: flex; align-items: center; min-height: 600px; width: max-content; padding-left: 1rem; padding-right: 3.5rem; }
+      .bio-htl-track { position: relative; display: flex; align-items: center; min-height: 820px; width: max-content; padding-left: 1rem; padding-right: 3.5rem; }
       .bio-htl-spine { position: absolute; left: 0; right: 16px; top: 50%; height: 2px; background: linear-gradient(90deg, #475569, #60a5fa, #475569); transform: translateY(-50%); pointer-events: none; z-index: 1; }
       .bio-htl-spine::after { content: ''; position: absolute; right: -10px; top: 50%; transform: translateY(-50%); border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-left: 10px solid #60a5fa; }
 
-      /* Left tip expandable pre-debut toggle */
-      .bio-htl-predebut-slot { position: relative; flex: 0 0 auto; width: 120px; height: 600px; z-index: 6; display: flex; align-items: center; justify-content: flex-start; }
+      .bio-htl-predebut-slot { position: relative; flex: 0 0 auto; width: 120px; height: 820px; z-index: 6; display: flex; align-items: center; justify-content: flex-start; }
       .bio-htl-predebut-btn { position: relative; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.38rem 0.65rem; border-radius: 999px; border: 1px solid #60a5fa; background: #1e293b; color: #93c5fd; font-size: 0.72rem; font-weight: 800; cursor: pointer; white-space: nowrap; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45); transition: background-color 0.15s ease, color 0.15s ease; }
       .bio-htl-predebut-btn:hover { background: #2563eb; color: #ffffff; }
       .bio-htl-predebut-btn.is-expanded { background: #ec4899; border-color: #f472b6; color: #ffffff; }
 
-      /* Year marker on the spine */
-      .bio-htl-year-marker { position: relative; flex: 0 0 68px; width: 68px; height: 600px; z-index: 3; }
+      .bio-htl-year-marker { position: relative; flex: 0 0 68px; width: 68px; height: 820px; z-index: 3; }
       .bio-htl-year-tick { position: absolute; left: 50%; top: 50%; width: 2px; height: 22px; background: #60a5fa; transform: translate(-50%, -50%); }
       .bio-htl-year-badge { position: absolute; left: 50%; top: calc(50% + 16px); transform: translateX(-50%); background: #0f172a; border: 1px solid #60a5fa; color: #93c5fd; font-size: 0.72rem; font-weight: 900; padding: 0.12rem 0.42rem; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-      .bio-htl-node { position: relative; width: 280px; flex: 0 0 280px; height: 600px; z-index: 2; }
+      .bio-htl-node { position: relative; width: 280px; flex: 0 0 280px; height: 820px; z-index: 2; }
       .bio-htl-dot { position: absolute; left: 24px; top: 50%; width: 12px; height: 12px; border-radius: 50%; background: var(--accent, #38bdf8); border: 2px solid #0f172a; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px rgba(255,255,255,0.22); z-index: 4; }
       .bio-htl-stem { position: absolute; left: 24px; width: 2px; background: var(--accent, #64748b); opacity: 0.8; transform: translateX(-50%); z-index: 2; height: var(--stem-h, 36px); }
       .bio-htl-node.is-top .bio-htl-stem { bottom: 50%; }
@@ -461,12 +577,46 @@
       .bio-htl-date { font-size: 0.72rem; font-weight: 800; color: #94a3b8; font-variant-numeric: tabular-nums; margin-bottom: 0.25rem; }
       .bio-htl-title { font-size: 0.86rem; font-weight: 800; color: #ffffff; line-height: 1.35; margin-bottom: 0.3rem; word-break: break-word; }
       .bio-htl-excerpt { font-size: 0.74rem; color: #cbd5e1; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .bio-htl-thumb-wrap {
+        position: relative;
+        width: 100%;
+        height: 96px;
+        margin-top: 0.45rem;
+        border-radius: 0.4rem;
+        overflow: hidden;
+        border: 1px solid #334155;
+        background: #0f172a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .bio-htl-thumb {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        display: block;
+      }
+
+      .bio-htl-thumb-play {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(15, 23, 42, 0.3);
+        color: #ffffff;
+        font-size: 1.15rem;
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+        pointer-events: none;
+      }
+
       .bio-htl-card-badges { display: flex; flex-wrap: wrap; gap: 0.22rem; margin-top: 0.4rem; }
 
       .bio-htl-circle { flex: 0 0 42px; width: 42px; height: 42px; border-radius: 50%; background: var(--accent, #38bdf8); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 900; border: 3px solid #0f172a; box-shadow: 0 0 0 2px var(--accent, #38bdf8); margin-top: 2px; }
       .bio-chip { display: inline-block; padding: 0.12rem 0.38rem; border-radius: 0.25rem; font-size: 0.65rem; font-weight: 700; white-space: nowrap; }
 
-      /* Expanded Vertical Timeline Table View */
       .bio-vlist { position: relative; padding: 0.75rem 0 1.5rem 2.2rem; }
       .bio-vlist::before { content: ''; position: absolute; left: 11px; top: 0; bottom: 10px; width: 3px; background: linear-gradient(180deg, #475569, #60a5fa, #475569); border-radius: 999px; }
       .bio-vlist::after { content: ''; position: absolute; left: 6px; bottom: 0; border-left: 6.5px solid transparent; border-right: 6.5px solid transparent; border-top: 11px solid #60a5fa; }
@@ -481,7 +631,6 @@
 
       .bio-empty { text-align: center; padding: 2.5rem 1rem; color: #94a3b8; font-size: 0.9rem; }
 
-      /* Popup Modal */
       #bio-detail-backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8); backdrop-filter: blur(4px); z-index: 100040; justify-content: center; align-items: center; padding: 1rem; box-sizing: border-box; overflow-y: auto; }
       #bio-detail-backdrop.open { display: flex; }
       #bio-detail-card { position: relative; width: min(680px, 96vw); max-height: 90vh; overflow-y: auto; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 0.75rem; padding: 1.25rem 1.35rem; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75); box-sizing: border-box; }
@@ -492,12 +641,78 @@
       #bio-detail-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.85rem; }
       #bio-detail-body { font-size: 0.86rem; line-height: 1.6; color: #e2e8f0; }
       .bio-content-block { margin-bottom: 0.75rem; }
-      .bio-content-block img { max-width: 100%; height: auto; border-radius: 0.5rem; border: 1px solid #334155; display: block; }
+      .bio-content-block img {
+        max-width: 100%;
+        max-height: 360px;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        border-radius: 0.5rem;
+        border: 1px solid #334155;
+        display: block;
+        cursor: zoom-in;
+        transition: opacity 0.15s ease;
+      }
+      .bio-content-block img:hover { opacity: 0.9; }
+
+      #bio-lightbox-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.92);
+        backdrop-filter: blur(4px);
+        z-index: 100060;
+        justify-content: center;
+        align-items: center;
+        padding: 1.5rem;
+        box-sizing: border-box;
+        cursor: zoom-out;
+      }
+      #bio-lightbox-backdrop.open { display: flex; }
+      #bio-lightbox-img {
+        max-width: 96vw;
+        max-height: 92vh;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        border-radius: 0.5rem;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      }
+      #bio-lightbox-close {
+        position: fixed;
+        top: 1rem;
+        right: 1rem;
+        background: #1e293b;
+        color: #f8fafc;
+        border: 1px solid #475569;
+        border-radius: 0.375rem;
+        padding: 0.3rem 0.65rem;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+        z-index: 100061;
+      }
+      #bio-lightbox-close:hover { background: #dc2626; border-color: #ef4444; }
+
       .bio-video-wrap { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 0.5rem; border: 1px solid #334155; background: #020617; }
       .bio-video-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
       .bio-sources { margin-top: 0.9rem; padding-top: 0.75rem; border-top: 1px solid #334155; display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+      
+      #biography-app .bio-title {
+        margin: 0 !important;
+        font-size: 1.5rem !important;
+        font-weight: 800 !important;
+        color: #ffffff !important;
+        line-height: 1.25 !important;
+        letter-spacing: -0.01em;
+      }
+      #biography-app .bio-subtitle {
+        margin: 0.25rem 0 0 !important;
+        font-size: 0.85rem !important;
+        font-weight: 600 !important;
+        color: #cbd5e1 !important;
+      }
 
-      /* Force crisp white text over MkDocs Material link color */
       #biography-app a.bio-source-link,
       #bio-detail-backdrop a.bio-source-link {
         display: inline-flex;
@@ -518,14 +733,43 @@
         color: #ffffff !important;
       }
 
-      @media (max-width: 640px) {
-        .bio-htl-node { width: 250px; flex: 0 0 250px; }
-        .bio-htl-scroller { padding: 1.25rem 2.2rem; }
-        .bio-vlist { padding-left: 1.8rem; }
-        .bio-vitem-dot { left: -1.8rem; transform: translate(5px, -50%); }
-      }
+     @media (max-width: 640px) {
+      #biography-app .bio-title { font-size: 1.2rem !important; margin-bottom: 0.25rem !important; }
+      #biography-app .bio-subtitle { font-size: 0.8rem !important; }
+      .bio-htl-node { width: 250px; flex: 0 0 250px; }
+      .bio-htl-scroller { padding: 1.25rem 2.2rem; }
+      .bio-vlist { padding-left: 1.8rem; }
+      .bio-vitem-dot { left: -1.8rem; transform: translate(5px, -50%); }
+    }
     `;
     document.head.appendChild(style);
+  }
+
+    function openLightbox(src, alt) {
+    let lb = document.getElementById('bio-lightbox-backdrop');
+    if (!lb) {
+      lb = document.createElement('div');
+      lb.id = 'bio-lightbox-backdrop';
+      lb.setAttribute('role', 'dialog');
+      lb.setAttribute('aria-modal', 'true');
+      lb.innerHTML = `
+        <button id="bio-lightbox-close" type="button" aria-label="Close">✕</button>
+        <img id="bio-lightbox-img" src="" alt="">
+      `;
+      document.body.appendChild(lb);
+      lb.addEventListener('click', closeLightbox);
+      document.getElementById('bio-lightbox-close')?.addEventListener('click', closeLightbox);
+    }
+    const img = document.getElementById('bio-lightbox-img');
+    if (img) {
+      img.src = src;
+      img.alt = alt || '';
+    }
+    lb.classList.add('open');
+  }
+
+  function closeLightbox() {
+    document.getElementById('bio-lightbox-backdrop')?.classList.remove('open');
   }
 
   function setupDetailModal() {
@@ -548,8 +792,23 @@
 
     backdrop.addEventListener('click', e => { if (e.target === backdrop) closeDetailModal(); });
     document.getElementById('bio-detail-close-btn')?.addEventListener('click', closeDetailModal);
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetailModal(); });
+
+    document.addEventListener('click', e => {
+      const target = e.target;
+      if (target && target.tagName === 'IMG' && target.closest('.bio-content-block')) {
+        openLightbox(target.src, target.alt);
+      }
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        const lb = document.getElementById('bio-lightbox-backdrop');
+        if (lb && lb.classList.contains('open')) closeLightbox();
+        else closeDetailModal();
+      }
+    });
   }
+
 
   function openDetailModal(ev) {
     if (!ev) return;
@@ -595,9 +854,13 @@
   }
 
   function renderBadgesHtml(tags) {
+    const seen = new Set();
     return (tags || []).map(tag => {
-      const conf = getTagConfig(tag);
-      return `<span class="bio-chip" style="background:${conf.bg};color:${conf.text};">${escapeHtml(getLocalizedTag(tag))}</span>`;
+      const canonical = getCanonicalTag(tag);
+      if (!canonical || seen.has(canonical)) return '';
+      seen.add(canonical);
+      const conf = getTagConfig(canonical);
+      return `<span class="bio-chip" style="background:${conf.bg};color:${conf.text};">${escapeHtml(getLocalizedTag(canonical))}</span>`;
     }).join('');
   }
 
@@ -620,9 +883,9 @@
         const toTs = parseEventDate({ date: state.dateTo }).ts;
         if (toTs && dateMeta.ts > toTs) return false;
       }
-      if (state.selectedTags.size > 0) {
-        const evTags = (ev.tags || []).map(x => String(x).toLowerCase());
-        const sel = Array.from(state.selectedTags).map(x => String(x).toLowerCase());
+       if (state.selectedTags.size > 0) {
+        const evTags = (ev.tags || []).map(getCanonicalTag).filter(Boolean);
+        const sel = Array.from(state.selectedTags);
         const matches = sel.filter(s => evTags.includes(s)).length;
         if (state.searchMode === 'ANY' && matches === 0) return false;
         if (state.searchMode === 'ALL' && matches < sel.length) return false;
@@ -866,7 +1129,6 @@
       return;
     }
 
-    // Expanded Vertical Timeline Table View
     if (state.view === 'table') {
       yearPills.innerHTML = '';
       yearPills.style.display = 'none';
@@ -897,7 +1159,6 @@
       return;
     }
 
-    // Horizontal Timeline View
     const preDebutItems = filtered.filter(item => isPreDebut(item.dateMeta));
     const postDebutItems = filtered.filter(item => !isPreDebut(item.dateMeta));
     const visibleItems = state.preDebutExpanded ? filtered : postDebutItems;
@@ -962,6 +1223,13 @@
       const excerpt = escapeHtml(getEventExcerpt(ev));
       const shortYear = dateMeta.year !== 'Unknown' ? `'${dateMeta.year.slice(-2)}` : '—';
       const circleText = milestone ? `★${shortYear}` : shortYear;
+      const thumb = getEventThumbnail(ev);
+      const thumbHtml = thumb
+        ? `<div class="bio-htl-thumb-wrap">
+             <img class="bio-htl-thumb" src="${escapeHtml(thumb.url)}" alt="${escapeHtml(thumb.alt || title)}" loading="lazy">
+             ${thumb.isVideo ? '<span class="bio-htl-thumb-play">▶</span>' : ''}
+           </div>`
+        : '';
 
       trackHtml += `
         <div class="bio-htl-node ${isTop ? 'is-top' : 'is-bottom'}" data-year="${escapeHtml(dateMeta.year)}" style="--accent:${accent};--stem-h:${stemH}px;">
@@ -972,12 +1240,14 @@
               <div class="bio-htl-date">${escapeHtml(dateMeta.display)}</div>
               <div class="bio-htl-title">${title}</div>
               ${excerpt ? `<div class="bio-htl-excerpt">${excerpt}</div>` : ''}
+              ${thumbHtml}
               <div class="bio-htl-card-badges">${renderBadgesHtml((ev.tags || []).slice(0, 2))}</div>
             </div>
             <div class="bio-htl-circle">${escapeHtml(circleText)}</div>
           </button>
         </div>
       `;
+
     });
 
     mainArea.innerHTML = `
@@ -1038,8 +1308,12 @@
         if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${JSON_URL}`);
         const data = await res.json();
         state.events = Array.isArray(data) ? data : (data.events || []);
+        state.tagTranslations = (!Array.isArray(data) && data.tagTranslations) ? data.tagTranslations : {};
         state.allTags.clear();
-        state.events.forEach(ev => (ev.tags || []).forEach(tag => state.allTags.add(tag)));
+        state.events.forEach(ev => (ev.tags || []).forEach(tag => {
+          const canonical = getCanonicalTag(tag);
+          if (canonical) state.allTags.add(canonical);
+        }));
       }
       renderShell(root);
       updateView(root);
