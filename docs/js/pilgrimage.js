@@ -3,7 +3,7 @@
   const UI_TEXT = {
     zh: {
       title: "聖地巡禮地圖",
-      subtitle: "依活動／地點標籤篩選，圖釘顏色依日期深淺變化；點擊圖釘即可在上方彈出資訊卡。",
+      subtitle: "",
       allEvents: "全部",
       source: "來源連結",
       date: "日期",
@@ -15,7 +15,7 @@
     },
     en: {
       title: "Pilgrimage Map",
-      subtitle: "Filter by tags; pin colors are determined by date. Click any pin to open a popup card above the spot.",
+      subtitle: "",
       allEvents: "All",
       source: "Source",
       date: "Date",
@@ -27,7 +27,7 @@
     },
     ja: {
       title: "聖地巡礼マップ",
-      subtitle: "タグで絞り込み、ピン色は日付に応じて変化します。ピンをクリックすると地点の上に吹き出しが表示されます。",
+      subtitle: "",
       allEvents: "すべて",
       source: "出典・リンク",
       date: "日付",
