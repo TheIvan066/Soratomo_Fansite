@@ -5,7 +5,7 @@
 
   const UI_DICT = {
     en: {
-      title: 'Biography',
+      title: 'The Journey of Tokino Sora',
       subtitle: 'Made with the help of @tanv0ltz. Translations might not be accurate.',
       searchPlaceholder: 'Search events, tags, dates... (use !term to exclude)',
       caseSensitive: 'Case Sensitive',
@@ -49,7 +49,7 @@
       }
     },
     ja: {
-      title: 'バイオグラフィ',
+      title: 'ときのそらのキセキ',
       subtitle: '@tanv0ltz のご協力でお届けしています。翻訳は修正中のため、間違っている可能性があります。',
       searchPlaceholder: 'イベント、タグ、日付を検索（「!」で除外）',
       caseSensitive: '大小文字区別',
@@ -66,7 +66,7 @@
       dateTo: '終了',
       clearDates: 'クリア',
       resetAll: 'すべてリセット',
-      filtersToggle: '絞り込み',
+      filtersToggle: ' 絞り込み',
       noEvents: '一致するイベントが見つかりませんでした。',
       sources: '出典・リンク',
       tagsLabel: 'タグ',
@@ -93,7 +93,7 @@
       }
     },
     zh: {
-      title: '活動年表',
+      title: '時乃空的活動歷程',
       subtitle: '鳴謝 @tanv0ltz 協力製作。翻譯可能有錯。',
       searchPlaceholder: '搜尋事件、標籤、日期（使用「!」可排除）',
       caseSensitive: '區分大小寫',
