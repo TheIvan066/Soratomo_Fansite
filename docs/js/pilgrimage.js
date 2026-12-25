@@ -102,13 +102,37 @@
     return lum > 0.36 ? "#0f172a" : "#ffffff";
   }
 
-  function parseSpotDate(dateStr) {
+  function parseSingleDate(dateStr) {
     if (!dateStr || typeof dateStr !== "string") return null;
     const normalized = dateStr.trim().replace(/[./]/g, "-");
     const m = normalized.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
     if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime();
     const ts = Date.parse(dateStr);
     return Number.isNaN(ts) ? null : ts;
+  }
+
+  function parseSpotDateRange(dateStr) {
+    if (!dateStr || typeof dateStr !== "string") return null;
+    const parts = dateStr
+      .split(/\s*(?:–|—|~|〜|\s-\s|(?<=\d)-(?=\d{4}[/-]))\s*/)
+      .map(s => s.trim())
+      .filter(Boolean);
+
+    if (parts.length >= 2) {
+      const startTs = parseSingleDate(parts[0]);
+      const endTs = parseSingleDate(parts[parts.length - 1]);
+      if (startTs !== null && endTs !== null) {
+        const minTs = Math.min(startTs, endTs);
+        const maxTs = Math.max(startTs, endTs);
+        return { startTs: minTs, endTs: maxTs, midTs: (minTs + maxTs) / 2 };
+      }
+    }
+
+    const singleTs = parseSingleDate(dateStr);
+    if (singleTs !== null) {
+      return { startTs: singleTs, endTs: singleTs, midTs: singleTs };
+    }
+    return null;
   }
 
   function getDateRangeInfo() {
@@ -119,10 +143,10 @@
     let maxStr = "";
 
     spots.forEach(spot => {
-      const ts = parseSpotDate(spot.date);
-      if (ts === null) return;
-      if (ts < minTs) { minTs = ts; minStr = spot.date; }
-      if (ts > maxTs) { maxTs = ts; maxStr = spot.date; }
+      const range = parseSpotDateRange(spot.date);
+      if (!range) return;
+      if (range.startTs < minTs) { minTs = range.startTs; minStr = spot.date; }
+      if (range.endTs > maxTs) { maxTs = range.endTs; maxStr = spot.date; }
     });
 
     if (!Number.isFinite(minTs) || !Number.isFinite(maxTs)) {
@@ -138,11 +162,11 @@
     const endHex = normalizeHex(palette.end, "#f43f5e");
     const fallbackHex = normalizeHex(palette.fallback, "#64748b");
 
-    const ts = parseSpotDate(spot?.date);
-    if (ts === null || range.minTs === null || range.maxTs === null) return fallbackHex;
+    const parsed = parseSpotDateRange(spot?.date);
+    if (!parsed || range.minTs === null || range.maxTs === null) return fallbackHex;
     if (range.maxTs === range.minTs) return midHex;
 
-    const ratio = (ts - range.minTs) / (range.maxTs - range.minTs);
+    const ratio = (parsed.midTs - range.minTs) / (range.maxTs - range.minTs);
     if (ratio <= 0.5) return lerpHex(startHex, midHex, ratio * 2);
     return lerpHex(midHex, endHex, (ratio - 0.5) * 2);
   }
@@ -439,6 +463,7 @@
       });
 
       marker.addListener("click", () => {
+        state.infoWindow.setOptions({ disableAutoPan: true });
         state.infoWindow.setContent(buildPopupHtml(spot, dateColor));
         state.infoWindow.open({ anchor: marker, map: state.map, shouldFocus: false });
       });
@@ -453,7 +478,17 @@
         <span>${escapeHtml(pickLang(spot.name))}</span>
       `;
       item.addEventListener("click", () => {
-        google.maps.event.trigger(marker, "click");
+        state.map.panTo(pos);
+        if ((state.map.getZoom() || 6) < 14) {
+          state.map.setZoom(14);
+        }
+        state.infoWindow.setOptions({ disableAutoPan: false });
+        state.infoWindow.setContent(buildPopupHtml(spot, dateColor));
+        state.infoWindow.open({ anchor: marker, map: state.map, shouldFocus: false });
+        if (window.innerWidth <= 640) {
+          state.isDrawerOpen = false;
+          syncDrawerUI(root);
+        }
       });
       listEl.appendChild(item);
     });

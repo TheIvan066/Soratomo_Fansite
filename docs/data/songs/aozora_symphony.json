@@ -6,7 +6,7 @@
     "capo": "",
     "description": {
       "en": "<p>The song was originally created by Sora-chan on a livestream on 2018/03/27. The original stream is unavailable, but the link to the clip is in the link section.",
-      "zh": "<p>そら本人在2018/03/27配信作的歌曲。但是原配信已經無法觀看，因此下方放了烤肉的鏈結。",
+      "zh": "<p>そら本人在2018/03/27配信作的歌曲。但是原配信已經無法觀看，因此放了烤肉的鏈結。",
       "ja": "<p>そらちゃんが2018/03/27の配信で作曲したもの。元の配信はアクセスできなくなったが、切り抜くのリンクはおいてあります。"
     },
     "composer": "ときのそら",
@@ -308,7 +308,8 @@
     },
     {
       "lyrics": "輝く星が （そら：か♩F が♩G や♩F く♩E  ほ♩D し♩D が♩C）",
-      "call": "       シューティングスター"
+      "call": "       シューティングスター",
+      "call_guide": "Shoo-ting star~"
     },
     {
       "lyrics": "Note：(♩F♩G♩F♩E)",
@@ -378,7 +379,8 @@
     },
     {
       "lyrics": "約束するよ",
-      "call": "        プローミースユー"
+      "call": "        プローミースユー",
+      "call_guide": "Pro-mise you~"
     },
     {
       "lyrics": "Note：(♩F♩G♩F♩E)",
@@ -416,7 +418,8 @@
     },
     {
       "lyrics": "七色の世界",
-      "call": "          レインボースカーイ"
+      "call": "          レインボースカーイ",
+      "call_guide": "Rain-bow sky~ (Lain-bow sky~)~"
     },
     {
       "lyrics": "Note：(♩G♩A♩G♩F#)",
@@ -501,10 +504,17 @@
       "romaji": "Mirai ha Kawatteku Hazu Da yo",
       "en": "The future would begin to change",
       "zh": "未來一定會隨之改變的",
-      "notes": [
+      "grammar": [
         {
-          "word": "はず",
-          "meaning": "should, be supposed to 應該"
+          "title": "～はず",
+          "text": "should, be supposed to 應該",
+          "bullets": [
+            "V (base form 基本形) / N の / Adj-na な / Adj-i + はず",
+            "- 未来は変わってくはず",
+            "- そらちゃんは赤ちゃんのはずだ",
+            "- 日本語が上手なはず",
+            "- 明日は寒いはずです"
+          ]
         }
       ]
     },
