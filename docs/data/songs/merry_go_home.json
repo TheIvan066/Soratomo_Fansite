@@ -1,0 +1,835 @@
+{
+  "meta": {
+    "title": "Merry Go Home",
+    "artist": "Hololive 0th Generation (ときのそら、ロボ子さん、星街すいせい、さくらみこ、AZKi)",
+    "originalKey": "D",
+    "capo": "",
+    "description": "",
+    "composer": "堀江晶太",
+    "lyricist": "堀江晶太",
+    "album": "Merry Go Home",
+    "releaseDate": "2026/12/25",
+    "coverUrl": "cover_images/merry_go_home.png",
+    "penlight_color": [
+      "#0146ea", "#D192FE", "#ff9cb4", "#50e5f9", "#f4348b"
+    ],
+    "links": [
+      {
+        "name": "Official Link",
+        "url": "https://youtu.be/Ep-m_Uet_O0?si=70blHVx0x4DHc6iw"
+      }
+    ]
+  },
+  "chords": [
+    {
+      "section": "Intro",
+      "lines": [
+        {
+          "c": "D",
+          "t": "-------- | ×4"
+        }
+      ]
+    },
+    {
+      "section": "Verse 1",
+      "lines": [
+        {
+          "c": "D D/C# Bm7",
+          "t": "誰も(力)(を)込めずとも()"
+        },
+        {
+          "c": "D/A GM7 D/F#",
+          "t": "ひと知(れ)ず回り出した歯車[(は)ぐる(ま)]"
+        },
+        {
+          "c": "Dm/F",
+          "t": "Merry (Go) Home"
+        },
+        {
+          "c": "Cadd9/E",
+          "t": "ただいま()"
+        },
+        {
+          "c": "D D/C# Bm7",
+          "t": "ひか(り)、手を伸(ば)せば遠いひと()"
+        },
+        {
+          "c": "D/A GM7",
+          "t": "目を閉じれば、となり"
+        },
+        {
+          "c": "Dm/F",
+          "t": "Merry (Go) Home"
+        },
+        {
+          "c": "Dm/F Em7",
+          "t": "星座[せ(い)ざ]みたいって笑[わ(ら)]った"
+        }
+      ]
+    },
+    {
+      "section": "Pre-chorus 1",
+      "lines": [
+        {
+          "c": "F#7b9b13 Bm7 E7",
+          "t": "花[は(な)]ひらくと(き)、風揺れると(き)"
+        },
+        {
+          "c": "Asus4 D",
+          "t": "いつかまた(会)える今日を祈(っ)た"
+        },
+        {
+          "c": "F#7b9b13 Bm7",
+          "t": "(I'm) praying for (U)"
+        },
+        {
+          "c": "E7 Asus4",
+          "t": "変わりなが(ら)、ずっと傍[そ(ば)]に居たんだね"
+        }
+      ]
+    },
+    {
+      "section": "Chorus 1",
+      "lines": [
+        {
+          "c": "D Dadd9/F# GM7 D",
+          "t": "()La-la-(la), La-la-(la)-la-la-la-(la)"
+        },
+        {
+          "c": "D/C# Bm7 A6 G A7/G",
+          "t": "()La-la-(la), La-la-(la), La-la-(la)-la-la-la-(la)"
+        },
+        {
+          "c": "D Dadd9/F# GM7 D",
+          "t": "ねえ、(想)像し(た)？こんな素(敵)なとき(を)！"
+        },
+        {
+          "c": "D/C# Bm7 A6 G",
+          "t": "(い)つか(の)眼差し(は)、宝(石)になったよ"
+        },
+        {
+          "c": "A7 D Dadd9/F# GM7 G#m7b5",
+          "t": "七色[な(な)(い)ろ]に光[ひ(か)]る、その一[ひ(と)]つは未(来)"
+        },
+        {
+          "c": "D/A Bm7 C Asus4 ",
+          "t": "あと(も)う一つ(は)君(の)てのひ(ら)"
+        },
+        {
+          "c": "D",
+          "t": "おかえり！()"
+        }
+      ]
+    },
+    {
+      "section": "Verse 2",
+      "lines": [
+        {
+          "c": "D D/C# Bm7",
+          "t": "語ろう(、)思い(出)を惜しみなく()"
+        },
+        {
+          "c": "D/A GM7",
+          "t": "大事(に)しまっておいた(ん)だ"
+        },
+        {
+          "c": "D/F# Dm/F",
+          "t": "君(も)同じ(な)ら、嬉しい"
+        },
+        {
+          "c": "A/E D D/C# Bm7",
+          "t": "()本当は(別)の気(持)ちがあったこと()"
+        },
+        {
+          "c": "D/A GM7",
+          "t": "それを今[い(ま)]、話せること()"
+        },
+        {
+          "c": "D/F#",
+          "t": "Merry (Go) Home"
+        },
+        {
+          "c": "Dm/F Em7",
+          "t": "はじ(ま)りみたいで笑[わ(ら)]った"
+        }
+      ]
+    },
+    {
+      "section": "Pre-chorus 2",
+      "lines": [
+        {
+          "c": "F#7b9b13 Bm7",
+          "t": "似(て)ないと(こ)"
+        },
+        {
+          "c": "E7",
+          "t": "お揃いだ(ね)"
+        },
+        {
+          "c": "Asus4 D",
+          "t": "今もたまに(君)のことが分か(ん)ない"
+        },
+        {
+          "c": "F#7b9b13 Bm7",
+          "t": "分(か)んないか(ら)"
+        },
+        {
+          "c": "E7 ",
+          "t": "傍に居(た)い"
+        },
+        {
+          "c": "Asus4",
+          "t": "そんな不思(議)があったから"
+        },
+        {
+          "c": "Gdim7",
+          "t": "君と歩(く)のは、たのしい"
+        }
+      ]
+    },
+    {
+      "section": "Bridge",
+      "lines": [
+        {
+          "c": "GM7 D/F#",
+          "t": "(La)-la-la [La-la-la La-la-la] -la ()"
+        },
+        {
+          "c": "Em7 D C6",
+          "t": "(La)-la-(la)-(la)-la-la-la-la-la La-la-la"
+        },
+        {
+          "c": "Bm7",
+          "t": "空(に)"
+        },
+        {
+          "c": "A/C#",
+          "t": "星(が)"
+        },
+        {
+          "c": "D",
+          "t": "咲(く)"
+        },
+        {
+          "c": "CM13#11",
+          "t": "はじまりもおわり(も)"
+        },
+        {
+          "c": "",
+          "t": "乗せて廻れ"
+        },
+        {
+          "c": "D/A Asus4",
+          "t": "カ(ル)ーセ(ル)"
+        },
+        {
+          "c": "",
+          "t": "ずっと"
+        },
+        {
+          "c": "D Dadd9/F GM7 D D/C#",
+          "t": "--------| --------| --------| ---- ----|"
+        },
+        {
+          "c": "Bm7 A6 G D69",
+          "t": "--------| --------| --------| --------|"
+        }
+      ]
+    },
+    {
+      "section": "Chorus 2",
+      "lines": [
+        {
+          "c": "D Dadd9/F# GM7 D",
+          "t": "(想)像し(て)、こんな素(敵)の先(を)！"
+        },
+        {
+          "c": "D/C# Bm7 A6  G",
+          "t": "ひ(と)りぼっち(が)迷い逢っ(て)、宝(石)になったよ"
+        },
+        {
+          "c": "A7 D Dadd9/F# GM7 G#m7b5",
+          "t": "七色[な(な)(い)ろ]に光[ひ(か)]る、その一[ひ(と)]つは未(来)"
+        },
+        {
+          "c": "D/A Bm7 C Asus4",
+          "t": "あと(も)う一つ(は)君(の)てのひ(ら)"
+        },
+        {
+          "c": "D Dadd9/F#",
+          "t": "おかえり！() [(]おかえり！]()"
+        }
+      ]
+    },
+    {
+      "section": "Coda",
+      "lines": [
+        {
+          "c": "GM7 D",
+          "t": "君が誇[ほ(こ)]らしい(よ)"
+        },
+        {
+          "c": "D/C# Bm7",
+          "t": "羨[う(ら)や]ましい(よ)"
+        },
+        {
+          "c": "",
+          "t": "たまに心配だよ"
+        },
+        {
+          "c": "A6",
+          "t": "(信)じてるよ"
+        },
+        {
+          "c": "",
+          "t": "分かってるよ"
+        },
+        {
+          "c": "G A7 D Dadd9/F# GM7",
+          "t": "(伝)え切れない光[ひ(か)(り)]さ()"
+        },
+        {
+          "c": "G#m7b5 D/A Bm7 C ",
+          "t": "(行)っ(て)おい(で)、また(会)う日に"
+        },
+        {
+          "c": "Asus4 D",
+          "t": "Mer(ry) go (ho)me"
+        }
+      ]
+    },
+    {
+      "section": "Outro",
+      "lines": [
+        {
+          "c": "",
+          "t": "xxx"
+        },
+        {
+          "c": "",
+          "t": "xxx"
+        }
+      ]
+    }
+  ],
+  "calls": [
+    {
+      "lyrics": "誰も力を込めずとも",
+      "call": ""
+    },
+    {
+      "lyrics": "ひと知れず回り出した歯車",
+      "call": ""
+    },
+    {
+      "lyrics": "Merry Go Home",
+      "call": ""
+    },
+    {
+      "lyrics": "ただいま",
+      "call": ""
+    },
+    {
+      "lyrics": "ひかり、手を伸ばせば遠いひと",
+      "call": ""
+    },
+    {
+      "lyrics": "目を閉じれば、となり",
+      "call": ""
+    },
+    {
+      "lyrics": "Merry Go Home",
+      "call": ""
+    },
+    {
+      "lyrics": "星座みたいって笑った",
+      "call": ""
+    },
+    {
+      "lyrics": "花ひらくとき、風揺れるとき",
+      "call": ""
+    },
+    {
+      "lyrics": "いつかまた会える今日を祈った",
+      "call": ""
+    },
+    {
+      "lyrics": "I'm praying for U",
+      "call": ""
+    },
+    {
+      "lyrics": "変わりながら、ずっと傍に居たんだね",
+      "call": ""
+    },
+    {
+      "lyrics": "ねえ、想像した？こんな素敵なときを！",
+      "call": ""
+    },
+    {
+      "lyrics": "いつかの眼差しは、宝石になったよ",
+      "call": ""
+    },
+    {
+      "lyrics": "七色に光る、その一つは未来",
+      "call": ""
+    },
+    {
+      "lyrics": "あともう一つは君のてのひら",
+      "call": ""
+    },
+    {
+      "lyrics": "おかえり！",
+      "call": ""
+    },
+    {
+      "lyrics": "語ろう、思い出を惜しみなく",
+      "call": ""
+    },
+    {
+      "lyrics": "大事にしまっておいたんだ",
+      "call": ""
+    },
+    {
+      "lyrics": "君も同じなら、嬉しい",
+      "call": ""
+    },
+    {
+      "lyrics": "本当は別の気持ちがあったこと",
+      "call": ""
+    },
+    {
+      "lyrics": "それを今、話せること",
+      "call": ""
+    },
+    {
+      "lyrics": "Merry Go Home",
+      "call": ""
+    },
+    {
+      "lyrics": "はじまりみたいで笑った",
+      "call": ""
+    },
+    {
+      "lyrics": "似てないとこ",
+      "call": ""
+    },
+    {
+      "lyrics": "お揃いだね",
+      "call": ""
+    },
+    {
+      "lyrics": "今もたまに君のことが分かんない",
+      "call": ""
+    },
+    {
+      "lyrics": "分かんないから",
+      "call": ""
+    },
+    {
+      "lyrics": "傍に居たい",
+      "call": ""
+    },
+    {
+      "lyrics": "そんな不思議があったから",
+      "call": ""
+    },
+    {
+      "lyrics": "君と歩くのは、たのしい",
+      "call": ""
+    },
+    {
+      "lyrics": "空に",
+      "call": ""
+    },
+    {
+      "lyrics": "星が",
+      "call": ""
+    },
+    {
+      "lyrics": "咲く",
+      "call": ""
+    },
+    {
+      "lyrics": "はじまりもおわりも",
+      "call": ""
+    },
+    {
+      "lyrics": "乗せて廻れ",
+      "call": ""
+    },
+    {
+      "lyrics": "カルーセル",
+      "call": ""
+    },
+    {
+      "lyrics": "ずっと",
+      "call": ""
+    },
+    {
+      "lyrics": "想像して、こんな素敵の先を！",
+      "call": ""
+    },
+    {
+      "lyrics": "ひとりぼっちが迷い逢って、宝石になったよ",
+      "call": ""
+    },
+    {
+      "lyrics": "七色に光る、その一つは未来",
+      "call": ""
+    },
+    {
+      "lyrics": "あともう一つは君のてのひら",
+      "call": ""
+    },
+    {
+      "lyrics": "おかえり！",
+      "call": ""
+    },
+    {
+      "lyrics": "君が誇らしいよ",
+      "call": ""
+    },
+    {
+      "lyrics": "羨ましいよ",
+      "call": ""
+    },
+    {
+      "lyrics": "たまに心配だよ",
+      "call": ""
+    },
+    {
+      "lyrics": "信じてるよ",
+      "call": ""
+    },
+    {
+      "lyrics": "分かってるよ",
+      "call": ""
+    },
+    {
+      "lyrics": "伝え切れない光さ",
+      "call": ""
+    },
+    {
+      "lyrics": "行っておいで、また会う日に",
+      "call": ""
+    },
+    {
+      "lyrics": "Merry Go Home",
+      "call": ""
+    }
+  ],
+  "lyrics": [
+    {
+      "ja": "※ただいま歌詞の翻訳はAIによる生成したものです。人工による翻訳は後ほどアップデートする予定です！",
+      "romaji": "",
+      "en": "※This translation is currently generated by AI. The refined version is coming soon!",
+      "zh": "※此翻譯暫時是AI生成的。人工的翻譯會容後更新！"
+    },
+    {
+      "ja": "誰も力を込めずとも",
+      "romaji": "Dare mo Chikara wo Komezu tomo",
+      "en": "Even if no one puts their strength into it",
+      "zh": "即使沒有人用力推動"
+    },
+    {
+      "ja": "ひと知れず回り出した歯車",
+      "romaji": "Hito Shirezu Mawari Dashita Haguruma",
+      "en": "The gears that began to turn unknown to anyone",
+      "zh": "不為人知地開始轉動的齒輪"
+    },
+    {
+      "ja": "Merry Go Home",
+      "romaji": "Merry Go Home",
+      "en": "Merry Go Home",
+      "zh": "Merry Go Home"
+    },
+    {
+      "ja": "ただいま",
+      "romaji": "Tadaima",
+      "en": "I'm home",
+      "zh": "我回來了"
+    },
+    {
+      "ja": "ひかり、手を伸ばせば遠いひと",
+      "romaji": "Hikari, Te wo Nobaseba Tooi Hito",
+      "en": "Light, someone far away when I reach out my hand",
+      "zh": "光啊，伸出手卻遙不可及的人"
+    },
+    {
+      "ja": "目を閉じれば、となり",
+      "romaji": "Me wo Tojireba, Tonari",
+      "en": "When I close my eyes, you're right beside me",
+      "zh": "閉上眼睛，就在身旁"
+    },
+    {
+      "ja": "Merry Go Home",
+      "romaji": "Merry Go Home",
+      "en": "Merry Go Home",
+      "zh": "Merry Go Home"
+    },
+    {
+      "ja": "星座みたいって笑った",
+      "romaji": "Seiza Mitai tte Waratta",
+      "en": "You laughed and said it's like a constellation",
+      "zh": "你笑著說就像星座一樣"
+    },
+    {
+      "ja": "花ひらくとき、風揺れるとき",
+      "romaji": "Hana Hiraku Toki, Kaze Yureru Toki",
+      "en": "When flowers bloom, when the wind sways",
+      "zh": "花開之時，風搖之時"
+    },
+    {
+      "ja": "いつかまた会える今日を祈った",
+      "romaji": "Itsuka Mata Aeru Kyou wo Inotta",
+      "en": "I prayed for today when we could meet again someday",
+      "zh": "祈禱著總有一天能再相見的今天"
+    },
+    {
+      "ja": "I'm praying for U",
+      "romaji": "I'm praying for U",
+      "en": "I'm praying for U",
+      "zh": "I'm praying for U"
+    },
+    {
+      "ja": "変わりながら、ずっと傍に居たんだね",
+      "romaji": "Kawari Nagara, Zutto Soba ni Ita nda ne",
+      "en": "While changing, you were always by my side, weren't you",
+      "zh": "一邊改變著，卻一直都在身邊呢"
+    },
+    {
+      "ja": "ねえ、想像した？こんな素敵なときを！",
+      "romaji": "Nee, Souzou Shita? Konna Suteki na Toki wo!",
+      "en": "Hey, did you imagine it? Such a wonderful time like this!",
+      "zh": "吶，你想像過嗎？如此美好的時刻！"
+    },
+    {
+      "ja": "いつかの眼差しは、宝石になったよ",
+      "romaji": "Itsuka no Manazashi wa, Houseki ni Natta yo",
+      "en": "The gaze from that day became a jewel",
+      "zh": "曾經的目光，變成了寶石喔"
+    },
+    {
+      "ja": "七色に光る、その一つは未来",
+      "romaji": "Nanairo ni Hikaru, Sono Hitotsu wa Mirai",
+      "en": "Shining in seven colors, one of them is the future",
+      "zh": "閃耀著七色光芒，其中一顆是未來"
+    },
+    {
+      "ja": "あともう一つは君のてのひら",
+      "romaji": "Ato Mou Hitotsu wa Kimi no Tenohira",
+      "en": "And one more is your palm",
+      "zh": "還有一顆是你的掌心"
+    },
+    {
+      "ja": "おかえり！",
+      "romaji": "Okaeri!",
+      "en": "Welcome home!",
+      "zh": "歡迎回來！"
+    },
+    {
+      "ja": "語ろう、思い出を惜しみなく",
+      "romaji": "Katarou, Omoide wo Oshimina ku",
+      "en": "Let's talk, sharing our memories without reserve",
+      "zh": "聊聊吧，毫不吝惜地訴說回憶"
+    },
+    {
+      "ja": "大事にしまっておいたんだ",
+      "romaji": "Daiji ni Shimatte Oita nda",
+      "en": "I had stored them away carefully",
+      "zh": "一直好好地珍藏著"
+    },
+    {
+      "ja": "君も同じなら、嬉しい",
+      "romaji": "Kimi mo Onaji nara, Ureshii",
+      "en": "If you feel the same, I'm happy",
+      "zh": "如果你也一樣，我會很開心"
+    },
+    {
+      "ja": "本当は別の気持ちがあったこと",
+      "romaji": "Hontou wa Betsu no Kimochi ga Atta Koto",
+      "en": "That I actually had different feelings",
+      "zh": "其實曾有過別樣的心情"
+    },
+    {
+      "ja": "それを今、話せること",
+      "romaji": "Sore wo Ima, Hanaseru Koto",
+      "en": "That I can now talk about it",
+      "zh": "如今能夠說出口"
+    },
+    {
+      "ja": "Merry Go Home",
+      "romaji": "Merry Go Home",
+      "en": "Merry Go Home",
+      "zh": "Merry Go Home"
+    },
+    {
+      "ja": "はじまりみたいで笑った",
+      "romaji": "Hajimari Mitai de Waratta",
+      "en": "You laughed like it was a beginning",
+      "zh": "你笑著說就像開始一樣"
+    },
+    {
+      "ja": "似てないとこ",
+      "romaji": "Nitenai Toko",
+      "en": "The ways we're not alike",
+      "zh": "不像的地方"
+    },
+    {
+      "ja": "お揃いだね",
+      "romaji": "Osoroi da ne",
+      "en": "Are matching, aren't they",
+      "zh": "是一樣的ね"
+    },
+    {
+      "ja": "今もたまに君のことが分かんない",
+      "romaji": "Ima mo Tamani Kimi no Koto ga Wakannai",
+      "en": "Even now, sometimes I don't understand you",
+      "zh": "現在也偶爾不懂你"
+    },
+    {
+      "ja": "分かんないから",
+      "romaji": "Wakannai Kara",
+      "en": "Because I don't understand",
+      "zh": "正因為不懂"
+    },
+    {
+      "ja": "傍に居たい",
+      "romaji": "Soba ni Itai",
+      "en": "I want to stay by your side",
+      "zh": "才想待在你身邊"
+    },
+    {
+      "ja": "そんな不思議があったから",
+      "romaji": "Sonna Fushigi ga Atta Kara",
+      "en": "Because there was such a wonder",
+      "zh": "因為有這樣的不可思議"
+    },
+    {
+      "ja": "君と歩くのは、たのしい",
+      "romaji": "Kimi to Aruku no wa, Tanoshii",
+      "en": "Walking with you is fun",
+      "zh": "與你同行，很快樂"
+    },
+    {
+      "ja": "空に",
+      "romaji": "Sora ni",
+      "en": "Into the sky",
+      "zh": "向著天空"
+    },
+    {
+      "ja": "星が",
+      "romaji": "Hoshi ga",
+      "en": "The stars",
+      "zh": "星星"
+    },
+    {
+      "ja": "咲く",
+      "romaji": "Saku",
+      "en": "Bloom",
+      "zh": "綻放"
+    },
+    {
+      "ja": "はじまりもおわりも",
+      "romaji": "Hajimari mo Owari mo",
+      "en": "Both beginnings and endings",
+      "zh": "無論開始還是結束"
+    },
+    {
+      "ja": "乗せて廻れ",
+      "romaji": "Nosete Maware",
+      "en": "Carry them and spin",
+      "zh": "承載著旋轉吧"
+    },
+    {
+      "ja": "カルーセル",
+      "romaji": "Karuuseru",
+      "en": "Carousel",
+      "zh": "旋轉木馬"
+    },
+    {
+      "ja": "ずっと",
+      "romaji": "Zutto",
+      "en": "Forever",
+      "zh": "永遠"
+    },
+    {
+      "ja": "想像して、こんな素敵の先を！",
+      "romaji": "Souzou Shite, Konna Suteki no Saki wo!",
+      "en": "Imagine it, what lies beyond such wonderfulness!",
+      "zh": "想像吧，這份美好之後的未來！"
+    },
+    {
+      "ja": "ひとりぼっちが迷い逢って、宝石になったよ",
+      "romaji": "Hitoribocchi ga Mayoi Atte, Houseki ni Natta yo",
+      "en": "Lonely ones wandered and met, and became a jewel",
+      "zh": "孤單的人們迷途相遇，變成了寶石喔"
+    },
+    {
+      "ja": "七色に光る、その一つは未来",
+      "romaji": "Nanairo ni Hikaru, Sono Hitotsu wa Mirai",
+      "en": "Shining in seven colors, one of them is the future",
+      "zh": "閃耀著七色光芒，其中一顆是未來"
+    },
+    {
+      "ja": "あともう一つは君のてのひら",
+      "romaji": "Ato Mou Hitotsu wa Kimi no Tenohira",
+      "en": "And one more is your palm",
+      "zh": "還有一顆是你的掌心"
+    },
+    {
+      "ja": "おかえり！",
+      "romaji": "Okaeri!",
+      "en": "Welcome home!",
+      "zh": "歡迎回來！"
+    },
+    {
+      "ja": "君が誇らしいよ",
+      "romaji": "Kimi ga Hokorashii yo",
+      "en": "I'm proud of you",
+      "zh": "我為你感到驕傲"
+    },
+    {
+      "ja": "羨ましいよ",
+      "romaji": "Urayamashii yo",
+      "en": "I envy you",
+      "zh": "好羨慕你"
+    },
+    {
+      "ja": "たまに心配だよ",
+      "romaji": "Tamani Shinpai da yo",
+      "en": "Sometimes I worry",
+      "zh": "偶爾會擔心"
+    },
+    {
+      "ja": "信じてるよ",
+      "romaji": "Shinjiteru yo",
+      "en": "I believe in you",
+      "zh": "我相信你"
+    },
+    {
+      "ja": "分かってるよ",
+      "romaji": "Wakatteru yo",
+      "en": "I understand",
+      "zh": "我明白的"
+    },
+    {
+      "ja": "伝え切れない光さ",
+      "romaji": "Tsutae Kirenai Hikari sa",
+      "en": "It's a light that can't be fully conveyed",
+      "zh": "是無法完全傳達的光芒"
+    },
+    {
+      "ja": "行っておいで、また会う日に",
+      "romaji": "Itte Oide, Mata Au Hi ni",
+      "en": "Go on ahead, until the day we meet again",
+      "zh": "去吧，直到再會的那一天"
+    },
+    {
+      "ja": "Merry Go Home",
+      "romaji": "Merry Go Home",
+      "en": "Merry Go Home",
+      "zh": "Merry Go Home"
+    }
+  ]
+}

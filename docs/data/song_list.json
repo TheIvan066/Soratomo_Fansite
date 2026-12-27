@@ -8,7 +8,7 @@
   },
   {
     "title": "ヒロイック・ヒロイン",
-    "translations": { "en": "Heroic Heroine", "zh": "英勇女主角" },
+    "translations": { "en": "Heroic Heroine", "zh": "Heroic Heroin" },
     "album": "Dreaming!",
     "releaseDate": "2019/03/22",
     "coverUrl": "/assets/cover_images/dreaming.png",
@@ -16,7 +16,7 @@
   },
   {
     "title": "コトバカゼ",
-    "translations": { "en": "Kotobakaze", "zh": "言語之風" },
+    "translations": { "en": "Kotobakaze (The Wind of Words)", "zh": "Kotobakaze (言葉之風)" },
     "album": "Dreaming!",
     "releaseDate": "2019/03/22",
     "coverUrl": "/assets/cover_images/dreaming.png",
@@ -24,7 +24,7 @@
   },
   {
     "title": "ほしのふるにわ",
-    "translations": { "en": "Garden of Falling Stars", "zh": "星降之庭" },
+    "translations": { "en": "Hoshino Furu Niwa (Garden of Falling Stars)", "zh": "Hoshino Furu Niwa (下起星星的庭園)" },
     "album": "Dreaming!",
     "releaseDate": "2019/03/22",
     "coverUrl": "/assets/cover_images/dreaming.png",
@@ -32,7 +32,7 @@
   },
   {
     "title": "冴えない自分にラブソングを",
-    "translations": { "en": "A Love Song for My Unremarkable Self", "zh": "獻給不起眼自己的情歌" },
+    "translations": { "en": "Saenai Jubun ni Love Song wo (A Love Song for My Unremarkable Self)", "zh": "Saenai Jubun ni Love Song wo (獻給不起眼的自己的情歌)" },
     "album": "Dreaming!",
     "releaseDate": "2019/03/22",
     "coverUrl": "/assets/cover_images/dreaming.png",
@@ -47,7 +47,7 @@
   },
   {
     "title": "ブレンドキャラバン",
-    "translations": { "en": "Blend Caravan", "zh": "調和商隊" },
+    "translations": { "en": "Blend Caravan", "zh": "Blend Caravan (交融的旅行車隊)" },
     "album": "Dreaming!",
     "releaseDate": "2019/03/22",
     "coverUrl": "/assets/cover_images/dreaming.png",
@@ -55,7 +55,7 @@
   },
   {
     "title": "未練レコード",
-    "translations": { "en": "Miren Record", "zh": "留戀唱片" },
+    "translations": { "en": "Miren Record (Record of Lingering Regret)", "zh": "Miren Record (留戀的唱片)" },
     "album": "Dreaming!",
     "releaseDate": "2019/03/22",
     "coverUrl": "/assets/cover_images/dreaming.png",
@@ -63,7 +63,7 @@
   },
   {
     "title": "海より深い空の下",
-    "translations": { "en": "Under the Sky Deeper Than the Sea", "zh": "在比海更深的天空下" },
+    "translations": { "en": "Umi yori Fukai Sora no Shita (Under the Sky Deeper Than the Sea)", "zh": "Umi yori Fukai Sora no Shita (在比海更深的天空下)" },
     "album": "Dreaming!",
     "releaseDate": "2019/03/22",
     "coverUrl": "/assets/cover_images/dreaming.png",
@@ -71,7 +71,7 @@
   },
   {
     "title": "そんな雨の日には",
-    "translations": { "en": "On Such a Rainy Day", "zh": "在那樣的雨天" },
+    "translations": { "en": "Sonna Ame no Hi niha (On Such a Rainy Day)", "zh": "Sonna Ame no Hi niha (在那樣的雨天)" },
     "album": "Dreaming!",
     "releaseDate": "2019/03/22",
     "coverUrl": "/assets/cover_images/dreaming.png",
@@ -79,7 +79,7 @@
   },
   {
     "title": "メトロナイト",
-    "translations": { "en": "Metro Night", "zh": "都會之夜" },
+    "translations": { "en": "Metro Night", "zh": "Metro Night (都會之夜)" },
     "album": "Dreaming!",
     "releaseDate": "2019/03/22",
     "coverUrl": "/assets/cover_images/dreaming.png",
@@ -94,7 +94,7 @@
   },
   {
     "title": "好き、泣いちゃいそうだ",
-    "translations": { "en": "I Love You, I Think I'm Going to Cry", "zh": "喜歡你，快要哭出來了" },
+    "translations": { "en": "Suki, Naichaisou da (I Love You, I Think I'm Going to Cry)", "zh": "Suki, Naichaisou da (喜歡你，快要哭出來了)" },
     "album": "Dreaming!",
     "releaseDate": "2019/03/22",
     "coverUrl": "/assets/cover_images/dreaming.png",
@@ -102,7 +102,7 @@
   },
   {
     "title": "おかえり",
-    "translations": { "en": "Welcome Home", "zh": "歡迎回來" },
+    "translations": { "en": "Okaeri (Welcome Home)", "zh": "Okaeri (歡迎回來)" },
     "album": "Dreaming!",
     "releaseDate": "2018/07/08",
     "coverUrl": "/assets/cover_images/dreaming.png",
@@ -110,7 +110,7 @@
   },
   {
     "title": "夢色アスタリスク",
-    "translations": { "en": "Dream-Colored Asterisk", "zh": "夢色星號" },
+    "translations": { "en": "Yumeiro Asterisk (Dream-Colored Asterisk)", "zh": "Yumeiro Asterisk (夢色星號)" },
     "album": "Dreaming!",
     "releaseDate": "2019/01/29",
     "coverUrl": "/assets/cover_images/dreaming.png",
@@ -118,7 +118,7 @@
   },
   {
     "title": "シーソーゲーム",
-    "translations": { "en": "Seesaw Game", "zh": "翹翹板遊戲" },
+    "translations": { "en": "Seesaw Game", "zh": "Seesaw Game (翹翹板遊戲)" },
     "album": "Dreaming!",
     "releaseDate": "2019/03/27",
     "coverUrl": "/assets/cover_images/seesaw_game.png",
@@ -140,7 +140,7 @@
   },
   {
     "title": "サヨナラブロッサム",
-    "translations": { "en": "Sayonara Blossom", "zh": "再見之花" },
+    "translations": { "en": "Sayonara Blossom (The Blossom of Farewell)", "zh": "Sayonara Blossom (再見之花)" },
     "album": "My Loving",
     "releaseDate": "2020/03/04",
     "coverUrl": "/assets/cover_images/my_loving.png",
@@ -148,7 +148,7 @@
   },
   {
     "title": "刹那ティックコード",
-    "translations": { "en": "Setsunatic Code", "zh": "剎那密碼" },
+    "translations": { "en": "Setsunatic Code (Code of The Instant)", "zh": "Setsunatic Code (剎那密碼)" },
     "album": "My Loving",
     "releaseDate": "2020/03/04",
     "coverUrl": "/assets/cover_images/my_loving.png",
@@ -156,7 +156,7 @@
   },
   {
     "title": "フレーフレーLOVE",
-    "translations": { "en": "Hurray Hurray LOVE", "zh": "加油加油LOVE" },
+    "translations": { "en": "Hurray Hurray LOVE", "zh": "Hurray Hurray LOVE" },
     "album": "My Loving",
     "releaseDate": "2019/10/07",
     "coverUrl": "/assets/cover_images/my_loving.png",
@@ -164,7 +164,7 @@
   },
   {
     "title": "ゆっくり走れば風は吹く",
-    "translations": { "en": "If You Run Slowly, the Wind Will Blow", "zh": "慢慢奔跑的話風就會吹起" },
+    "translations": { "en": "Yukkuri Hashireba Kaze ha Huku (Run Slowly, And The Breeze Will Blow)", "zh": "Yukkuri Hashireba Kaze ha Huku (慢慢地走、風便相隨)" },
     "album": "My Loving",
     "releaseDate": "2020/03/04",
     "coverUrl": "/assets/cover_images/my_loving.png",
@@ -186,7 +186,7 @@
   },
   {
     "title": "リア/リモシンパサイザー",
-    "translations": { "en": "Real/Remote Sympathizer", "zh": "現實/遠端共鳴者" },
+    "translations": { "en": "Real/Remote Sympathizer", "zh": "Real/Remote Sympathizer (現實/遠端共鳴者)" },
     "album": "ON STAGE!",
     "releaseDate": "2020/10/21",
     "coverUrl": "/assets/cover_images/on_stage.png",
@@ -194,7 +194,7 @@
   },
   {
     "title": "ブルーベリームーン",
-    "translations": { "en": "Blueberry Moon", "zh": "藍莓月亮" },
+    "translations": { "en": "Blueberry Moon", "zh": "Blueberry Moon (藍莓月亮)" },
     "album": "ON STAGE!",
     "releaseDate": "2020/10/21",
     "coverUrl": "/assets/cover_images/on_stage.png",
@@ -202,7 +202,7 @@
   },
   {
     "title": "空祭り",
-    "translations": { "en": "Sky Festival", "zh": "天空祭典" },
+    "translations": { "en": "Sora Matsuri (Sora Festival)", "zh": "Sora Matsuri (空祭典)" },
     "album": "ON STAGE!",
     "releaseDate": "2020/10/21",
     "coverUrl": "/assets/cover_images/on_stage.png",
@@ -210,7 +210,7 @@
   },
   {
     "title": "ぐるぐる・ラブストーリー",
-    "translations": { "en": "Round and Round Love Story", "zh": "轉圈圈戀愛故事" },
+    "translations": { "en": "Guruguru Love Story (Round and Round Love Story)", "zh": "Guruguru Love Story (轉圈圈的愛情故事)" },
     "album": "ON STAGE!",
     "releaseDate": "2020/08/20",
     "coverUrl": "/assets/cover_images/on_stage.png",
@@ -218,7 +218,7 @@
   },
   {
     "title": "マイオドレ!舞舞タイム",
-    "translations": { "en": "My Odore! Mai Mai Time", "zh": "我來跳吧！舞舞時間" },
+    "translations": { "en": "My Odore! Mai Mai Time (Dance with Me! Mai Mai Time", "zh": "My Odore! Mai Mai Time (跟我跳吧！舞舞時間)" },
     "album": "ON STAGE!",
     "releaseDate": "2020/09/08",
     "coverUrl": "/assets/cover_images/on_stage.png",
@@ -226,7 +226,7 @@
   },
   {
     "title": "青空のシンフォニー（七色のメロディー）",
-    "translations": { "en": "Symphony of the Blue Sky (Seven-Colored Melody)", "zh": "青空交響曲（七彩旋律）" },
+    "translations": { "en": "Symphony of the Blue Sky (Seven-Colored Melody)", "zh": "青空交響曲（七彩的旋律）" },
     "album": "ON STAGE!",
     "releaseDate": "2020/05/15",
     "coverUrl": "/assets/cover_images/on_stage.png",
@@ -256,7 +256,7 @@
   },
   {
     "title": "ロマンスの神様",
-    "translations": { "en": "Goddess of Romance", "zh": "浪漫之神" },
+    "translations": { "en": "Romance no Kamisama (Goddess of Romance)", "zh": "Romance no Kamisama (浪漫之神)" },
     "album": "Re:Play",
     "releaseDate": "2021/11/24",
     "coverUrl": "/assets/cover_images/re_play.png",
@@ -264,7 +264,7 @@
   },
   {
     "title": "ファンサ",
-    "translations": { "en": "Fansa (Fan Service)", "zh": "粉絲殺必死" },
+    "translations": { "en": "Fansa (Fan Service)", "zh": "Fansa (Fan Service)" },
     "album": "Re:Play",
     "releaseDate": "2021/11/24",
     "coverUrl": "/assets/cover_images/re_play.png",
@@ -279,7 +279,7 @@
   },
   {
     "title": "怪物",
-    "translations": { "en": "Monster", "zh": "怪物" },
+    "translations": { "en": "Kaibutsu (Monster)", "zh": "怪物" },
     "album": "Re:Play",
     "releaseDate": "2021/11/24",
     "coverUrl": "/assets/cover_images/re_play.png",
@@ -287,7 +287,7 @@
   },
   {
     "title": "アンドロイドガール",
-    "translations": { "en": "Android Girl", "zh": "仿生人少女" },
+    "translations": { "en": "Android Girl", "zh": "Android Girl (仿生人少女)" },
     "album": "Re:Play",
     "releaseDate": "2021/11/24",
     "coverUrl": "/assets/cover_images/re_play.png",
@@ -309,7 +309,7 @@
   },
   {
     "title": "まっさらブルージーンズ",
-    "translations": { "en": "Brand New Blue Jeans", "zh": "全新藍色牛仔褲" },
+    "translations": { "en": "Massara Blue Jeans (Brand New Blue Jeans)", "zh": "Massara Blue Jeans (全新藍牛仔褲)" },
     "album": "Re:Play",
     "releaseDate": "2021/11/24",
     "coverUrl": "/assets/cover_images/re_play.png",
@@ -317,7 +317,7 @@
   },
   {
     "title": "嘘",
-    "translations": { "en": "Lie", "zh": "謊言" },
+    "translations": { "en": "Uso (Lie)", "zh": "Uso (謊言)" },
     "album": "Re:Play",
     "releaseDate": "2021/11/24",
     "coverUrl": "/assets/cover_images/re_play.png",
@@ -325,7 +325,7 @@
   },
   {
     "title": "赤いスイートピー",
-    "translations": { "en": "Red Sweet Pea", "zh": "紅色香豌豆" },
+    "translations": { "en": "Akai Sweet Pea (Red Sweet Pea)", "zh": "Akai Sweet Pea (紅色香豌豆)" },
     "album": "Re:Play",
     "releaseDate": "2021/11/24",
     "coverUrl": "/assets/cover_images/re_play.png",
@@ -333,7 +333,7 @@
   },
   {
     "title": "この世界で",
-    "translations": { "en": "In This World", "zh": "在這個世界" },
+    "translations": { "en": "Kono Sekai de (In This World)", "zh": "Kono Sekai de (在這世上)" },
     "album": "Re:Play",
     "releaseDate": "2021/11/24",
     "coverUrl": "/assets/cover_images/re_play.png",
@@ -348,7 +348,7 @@
   },
   {
     "title": "エイリアンエイリアン",
-    "translations": { "en": "Alien Alien", "zh": "外星人外星人" },
+    "translations": { "en": "Alien Alien", "zh": "Alien Alien" },
     "album": "Re:Play",
     "releaseDate": "2021/11/24",
     "coverUrl": "/assets/cover_images/re_play.png",
@@ -356,7 +356,7 @@
   },
   {
     "title": "太陽系ディスコ",
-    "translations": { "en": "Solar System Disco", "zh": "太陽系迪斯可" },
+    "translations": { "en": "Taiyoukei Disco (Solar System Disco)", "zh": "Taiyoukei Disco (太陽系 Disco)" },
     "album": "Re:Play",
     "releaseDate": "2021/11/24",
     "coverUrl": "/assets/cover_images/re_play.png",
@@ -371,7 +371,7 @@
   },
   {
     "title": "そらを超えて",
-    "translations": { "en": "Beyond the Sky", "zh": "超越天空" },
+    "translations": { "en": "Sora wo Koete (Beyond the Sky)", "zh": "Sora wo Koete (超越天空)" },
     "album": "Happy Meowthday!!",
     "releaseDate": "2022/05/15",
     "coverUrl": "/assets/cover_images/a_happy_meowthday.png",
@@ -379,7 +379,7 @@
   },
   {
     "title": "ピッとして！マーマレード",
-    "translations": { "en": "Crisp! Marmalade", "zh": "打起精神！橘子果醬" },
+    "translations": { "en": "Pitto Shite! Marmalade (Beep! Marmalade)", "zh": "Pitto Shite! Marmalade (Beep！橘子果醬)" },
     "album": "Sign",
     "releaseDate": "2022/08/10",
     "coverUrl": "/assets/cover_images/sign.png",
@@ -387,7 +387,7 @@
   },
   {
     "title": "ユメゾラ☆ファンファーレ",
-    "translations": { "en": "Yumezora☆Fanfare", "zh": "夢空☆號角" },
+    "translations": { "en": "Yumezora☆Fanfare (Sky of Dreams☆Fanfare", "zh": "Yumezora☆Fanfare (夢的天空☆Fanfare角)" },
     "album": "Sign",
     "releaseDate": "2022/09/07",
     "coverUrl": "/assets/cover_images/sign.png",
@@ -395,7 +395,7 @@
   },
   {
     "title": "ロゴバッジ",
-    "translations": { "en": "Logo Badge", "zh": "標誌徽章" },
+    "translations": { "en": "Logo Badge", "zh": "Logo Badge (標誌徽章)" },
     "album": "Sign",
     "releaseDate": "2022/09/07",
     "coverUrl": "/assets/cover_images/sign.png",
@@ -403,7 +403,7 @@
   },
   {
     "title": "羽を手にして",
-    "translations": { "en": "With Wings in Hand", "zh": "將羽翼握在手中" },
+    "translations": { "en": "Hane wo Te ni Shite (With Wings in Hand)", "zh": "Hane wo Te ni Shite (握着翅膀)" },
     "album": "Sign",
     "releaseDate": "2022/09/07",
     "coverUrl": "/assets/cover_images/sign.png",
@@ -411,7 +411,7 @@
   },
   {
     "title": "空ノ空",
-    "translations": { "en": "Sky of Skies", "zh": "空之空" },
+    "translations": { "en": "Sora no Sora (Sky of Skies)", "zh": "Sora no Sora (空之空)" },
     "album": "Sign",
     "releaseDate": "2022/09/07",
     "coverUrl": "/assets/cover_images/sign.png",
@@ -419,7 +419,7 @@
   },
   {
     "title": "エゴナデ・ラビリンス",
-    "translations": { "en": "Egonade Labyrinth", "zh": "自我撫慰迷宮" },
+    "translations": { "en": "Egonade Labyrinth", "zh": "Egonade Labyrinth" },
     "album": "Sign",
     "releaseDate": "2022/09/07",
     "coverUrl": "/assets/cover_images/sign.png",
@@ -427,7 +427,7 @@
   },
   {
     "title": "エレクトリカル・サーフィン",
-    "translations": { "en": "Electrical Surfing", "zh": "電子衝浪" },
+    "translations": { "en": "Electrical Surfing", "zh": "Electrical Surfing (電子衝浪)" },
     "album": "Sign",
     "releaseDate": "2022/09/07",
     "coverUrl": "/assets/cover_images/sign.png",
@@ -435,7 +435,7 @@
   },
   {
     "title": "デジタリックリリック",
-    "translations": { "en": "Digitalic Lyric", "zh": "數位歌詞" },
+    "translations": { "en": "Digitalic Lyric", "zh": "Digitalic Lyric (數位歌詞)" },
     "album": "Sign",
     "releaseDate": "2022/09/07",
     "coverUrl": "/assets/cover_images/sign.png",
@@ -443,7 +443,7 @@
   },
   {
     "title": "黄昏ミッドナイト",
-    "translations": { "en": "Twilight Midnight", "zh": "黃昏午夜" },
+    "translations": { "en": "Tasogare Midnight (Twilight Midnight)", "zh": "Tasogare Midnight (黃昏午夜)" },
     "album": "Sign",
     "releaseDate": "2022/09/07",
     "coverUrl": "/assets/cover_images/sign.png",
@@ -451,7 +451,7 @@
   },
   {
     "title": "メアリースイート",
-    "translations": { "en": "Mary Sweet", "zh": "瑪麗甜蜜" },
+    "translations": { "en": "Mary Sweet", "zh": "Mary Sweet (瑪麗甜蜜)" },
     "album": "Sign",
     "releaseDate": "2022/09/07",
     "coverUrl": "/assets/cover_images/sign.png",
@@ -459,7 +459,7 @@
   },
   {
     "title": "そらのとき",
-    "translations": { "en": "Time of Sora", "zh": "空之時刻" },
+    "translations": { "en": "Sora no Toki (Time of Sora)", "zh": "Sora no Toki (空之時刻)" },
     "album": "Sign",
     "releaseDate": "2022/07/06",
     "coverUrl": "/assets/cover_images/sign.png",
@@ -467,7 +467,7 @@
   },
   {
     "title": "ポラリスソラリス",
-    "translations": { "en": "Polaris Solaris", "zh": "北極星太陽星" },
+    "translations": { "en": "Polaris Solaris", "zh": "Polaris Solaris (北極星與索拉力星)" },
     "album": "Sign",
     "releaseDate": "2022/08/24",
     "coverUrl": "/assets/cover_images/sign.png",
@@ -482,7 +482,7 @@
   },
   {
     "title": "キセキノセカイ",
-    "translations": { "en": "World of Miracles", "zh": "奇蹟的世界" },
+    "translations": { "en": "Kiseki no Sekai (World of Miracles)", "zh": "Kiseki no Sekai (奇蹟的世界)" },
     "album": "Beyond",
     "releaseDate": "2023/02/15",
     "coverUrl": "/assets/cover_images/a_beyond.png",
@@ -490,7 +490,7 @@
   },
   {
     "title": "ケ・セラ・ソラ！",
-    "translations": { "en": "Que Sera Sora!", "zh": "順其自然吧空！" },
+    "translations": { "en": "Que Sera Sora!", "zh": "Que Sera Sora! (順其自然吧！)" },
     "album": "Beyond",
     "releaseDate": "2022/11/20",
     "coverUrl": "/assets/cover_images/a_beyond.png",
@@ -498,7 +498,7 @@
   },
   {
     "title": "またあした",
-    "translations": { "en": "See You Tomorrow", "zh": "明天見" },
+    "translations": { "en": "Mata Ashita (See You Tomorrow)", "zh": "Mata Ashita (明天見)" },
     "album": "Beyond",
     "releaseDate": "2023/02/22",
     "coverUrl": "/assets/cover_images/a_beyond.png",
@@ -513,7 +513,7 @@
   },
   {
     "title": "スタースタースタート",
-    "translations": { "en": "Star Star Start", "zh": "星光星光啟程" },
+    "translations": { "en": "Star Star Start", "zh": "Star Star Start" },
     "album": "Star Star☆t",
     "releaseDate": "2024/03/06",
     "coverUrl": "/assets/cover_images/star_star_start.png",
@@ -521,7 +521,7 @@
   },
   {
     "title": "傘賛歌",
-    "translations": { "en": "Umbrella Hymn", "zh": "雨傘讚歌" },
+    "translations": { "en": "Kasa Sanka (Umbrella Hymn)", "zh": "Kasa Sanka (雨傘讚歌)" },
     "album": "Star Star☆t",
     "releaseDate": "2024/03/06",
     "coverUrl": "/assets/cover_images/star_star_start.png",
@@ -529,7 +529,7 @@
   },
   {
     "title": "ナイトキューブパラドクス",
-    "translations": { "en": "Night Cube Paradox", "zh": "夜晚方塊悖論" },
+    "translations": { "en": "Night Cube Paradox", "zh": "Night Cube Paradox (夜晚方塊悖論)" },
     "album": "Star Star☆t",
     "releaseDate": "2024/03/06",
     "coverUrl": "/assets/cover_images/star_star_start.png",
@@ -537,7 +537,7 @@
   },
   {
     "title": "ブルーディスコ",
-    "translations": { "en": "Blue Disco", "zh": "藍色迪斯可" },
+    "translations": { "en": "Blue Disco", "zh": "Blue Disco (藍色迪斯可)" },
     "album": "Star Star☆t",
     "releaseDate": "2024/03/06",
     "coverUrl": "/assets/cover_images/star_star_start.png",
@@ -545,7 +545,7 @@
   },
   {
     "title": "はじまりは一直線",
-    "translations": { "en": "The Beginning Is a Straight Line", "zh": "起點是一條直線" },
+    "translations": { "en": "Hajimari ha Ichhokusen (The Beginning Is a Straight Line)", "zh": "Hajimari ha Ichhokusen (起點是一直線)" },
     "album": "Star Star☆t",
     "releaseDate": "2024/03/06",
     "coverUrl": "/assets/cover_images/star_star_start.png",
@@ -589,6 +589,7 @@
   },
   {
     "title": "バチャリアラブ feat.涼海すう&籾山ひめり from 高嶺のなでしこ",
+    "translations": { "en": "Virtual Real Love", "zh": "Virtual Real Lov" },
     "album": "Pulse",
     "releaseDate": "2025/09/24",
     "coverUrl": "/assets/cover_images/pulse.png",
@@ -611,7 +612,7 @@
   },
   {
     "title": "ラッキーセブンスホイッスル",
-    "translations": { "en": "Lucky Seventh Whistle", "zh": "幸運第七哨音" },
+    "translations": { "en": "Lucky Seventh Whistle", "zh": "Lucky Seventh Whistle (幸運七的哨子)" },
     "album": "Pulse",
     "releaseDate": "2024/09/07",
     "coverUrl": "/assets/cover_images/pulse.png",
@@ -619,7 +620,7 @@
   },
   {
     "title": "おかえりなさい",
-    "translations": { "en": "Welcome Home", "zh": "歡迎回來" },
+    "translations": { "en": "Okaerinasai (Welcome Home)", "zh": "Okaerinasai (歡迎回來)" },
     "album": "おかえりなさい",
     "releaseDate": "2024/08/14",
     "coverUrl": "/assets/cover_images/okaerinasai.png",
@@ -627,7 +628,7 @@
   },
   {
     "title": "マルゴトミライ",
-    "translations": { "en": "Whole Future", "zh": "整個未來" },
+    "translations": { "en": "Marugoto Mirai (Whole Future)", "zh": "Marugoto Mirai (整個未來)" },
     "album": "Check!",
     "releaseDate": "2026/11/04",
     "coverUrl": "/assets/cover_images/check.png",
@@ -643,7 +644,7 @@
   },
   {
     "title": "スキ⇔スキ☆うろぼろす",
-    "translations": { "en": "Like⇔Like☆Ouroboros", "zh": "喜歡⇔喜歡☆銜尾蛇" },
+    "translations": { "en": "Suki⇔Suki☆Ouroboros (Like⇔Like☆Ouroboros)", "zh": "Suki⇔Suki☆Uroborosu (喜歡⇔喜歡☆銜尾蛇)" },
     "album": "Check!",
     "releaseDate": "2026/11/04",
     "coverUrl": "/assets/cover_images/check.png",
@@ -651,6 +652,7 @@
   },
   {
     "title": "キラメキMODE！ feat. 響咲リオナ",
+    "translations": { "en": "Kirameki Mode", "zh": "Kirameki Mode" },
     "album": "Check!",
     "releaseDate": "2026/08/31",
     "coverUrl": "/assets/cover_images/check.png",
@@ -658,7 +660,7 @@
   },
   {
     "title": "決意のソラへ",
-    "translations": { "en": "Toward the Sky of Determination", "zh": "前往決意之空" },
+    "translations": { "en": "Ketsui no Sora he (Toward the Sky of Determination)", "zh": "Ketsui no Sora he (往決意之空)" },
     "album": "Check!",
     "releaseDate": "2026/05/15",
     "coverUrl": "/assets/cover_images/check.png",
@@ -666,6 +668,7 @@
   },
   {
     "title": "ももはすのうたwithまらしぃさん",
+    "translations": { "en": "The Song of Momohasu", "zh": "The Song of Momohasu" },
     "album": "N/A",
     "releaseDate": "2018/03/22",
     "coverUrl": "/assets/cover_images/momohasu.png",
@@ -673,6 +676,7 @@
   },
   {
     "title": "わたしとあなたと皆さまと！",
+    "translations": { "en": "Watashi to Anata to Minasama to (You And Me And Everyone)", "zh": "Watashi to Anata to Minasama to (你與我與大家)" },
     "album": "N/A",
     "releaseDate": "2018/05/15",
     "coverUrl": "/assets/cover_images/watashito_anatato_minasamato.png",
@@ -680,7 +684,7 @@
   },
   {
     "title": "あの日見た空",
-    "translations": { "en": "The Sky I Saw That Day", "zh": "那天看見的天空" },
+    "translations": { "en": "Anohi Mita Sora (The Sky I Saw That Day)", "zh": "Anohi Mita Sora (那天看見的天空)" },
     "album": "N/A",
     "releaseDate": "2018/06/01",
     "coverUrl": "/assets/cover_images/anohimita_sora.png",
@@ -688,6 +692,7 @@
   },
   {
     "title": "そらともどうぶつようちえん",
+    "translations": { "en": "Soratomo Doubutsu Youchien (Soratomo Animal Kindergarten)", "zh": "Soratomo Doubutsu Youchien (空友動物幼稚園)" },
     "album": "N/A",
     "releaseDate": "2018/07/17",
     "coverUrl": "/assets/cover_images/soratomo_doubutsu_youchien.png",
@@ -695,7 +700,7 @@
   },
   {
     "title": "青空ステージ",
-    "translations": { "en": "Blue Sky Stage", "zh": "青空舞台" },
+    "translations": { "en": "Aozora Stage (Blue Sky Stage)", "zh": "Aozora Stage (青空舞台)" },
     "album": "N/A",
     "releaseDate": "2018/07/29",
     "coverUrl": "/assets/cover_images/aozora_stage.png",
@@ -703,7 +708,7 @@
   },
   {
     "title": "同じ空の下で",
-    "translations": { "en": "Under the Same Sky", "zh": "在同一片天空下" },
+    "translations": { "en": "Onaji Sora no Shita de (Under the Same Sky)", "zh": "Onaji Sora no Shita de (在同一片天空下)" },
     "album": "N/A",
     "releaseDate": "2018/09/09",
     "coverUrl": "/assets/cover_images/onaji_sorano_shitade.png",
@@ -711,7 +716,7 @@
   },
   {
     "title": "バーチャル開花最前線！",
-    "translations": { "en": "Virtual Blooming Frontline!", "zh": "虛擬開花最前線！" },
+    "translations": { "en": "Virtual Kaika Saizensen (Virtual Blooming Frontline!)", "zh": "Virtual Kaika Saizensen (虛擬開花最前線！)" },
     "album": "バーチャル開花最前線！/Fragment",
     "releaseDate": "2019/04/28",
     "coverUrl": "/assets/cover_images/virt.png",
@@ -733,7 +738,7 @@
   },
   {
     "title": "キラメキライダー☆",
-    "translations": { "en": "Kirameki Rider☆", "zh": "閃耀騎士☆" },
+    "translations": { "en": "Kirameki Rider☆", "zh": "Kirameki Rider☆ (閃耀騎士☆)" },
     "album": "キラメキライダー☆",
     "releaseDate": "2020/02/04",
     "coverUrl": "/assets/cover_images/kirameki_rider.png",
@@ -741,6 +746,7 @@
   },
   {
     "title": "V・V・斬り込みます！",
+    "translations" : {"en": "V V Kirikomimasu! (V V Charging In!", "zh": "V V Kirikomimasu! (V V 衝入去!"},
     "album": "四月一日さん家で歌ってみた",
     "releaseDate": "2019/03/22",
     "coverUrl": "/assets/cover_images/watanuki.png",
@@ -748,6 +754,7 @@
   },
   {
     "title": "あの子とシンパシー",
+    "translations" : {"en": "Anoko to Sympathy (Sympathy with That Child", "zh" : "Anoko to Sympathy (和他意氣相投)"},
     "album": "四月一日さん家で歌ってみた",
     "releaseDate": "2019/03/22",
     "coverUrl": "/assets/cover_images/watanuki.png",
@@ -755,7 +762,7 @@
   },
   {
     "title": "花が咲いたら",
-    "translations": { "en": "When the Flowers Bloom", "zh": "當花兒綻放時" },
+    "translations": { "en": "Hana ga Saitara (When the Flowers Bloom)", "zh": "Hana ga Saitara (當花綻放時)" },
     "album": "四月一日さん家で歌ってみた",
     "releaseDate": "2019/03/22",
     "coverUrl": "/assets/cover_images/watanuki.png",
@@ -763,7 +770,7 @@
   },
   {
     "title": "ホロライブ言えるかな？",
-    "translations": { "en": "Can You Say Hololive?", "zh": "能說出Hololive嗎？" },
+    "translations": { "en": "Hololive Ieru kana? (Can You Say Hololive?)", "zh": "Hololive Ieru kana? (能說出Hololive嗎？)" },
     "album": "ホロライブ言えるかな？",
     "releaseDate": "2019/03/22",
     "coverUrl": "/assets/cover_images/hololive_ierukana.png",
@@ -779,7 +786,7 @@
   },
   {
     "title": "飛んでK！ホロライブサマー",
-    "translations": { "en": "Fly High! Hololive Summer", "zh": "飛吧K！Hololive Summer" },
+    "translations": { "en": "Tonde K! Hololive Sammer (Fly High! Hololive Summer)", "zh": "Tonde K! Hololive Sammer (飛吧！Hololive Summer)" },
     "album": "hololive Summer 2022",
     "releaseDate": "2022/08/18",
     "coverUrl": "/assets/cover_images/holo_summer_2022.png",
@@ -795,7 +802,7 @@
   },
   {
     "title": "青春アーカイブ",
-    "translations": { "en": "Youth Archive", "zh": "青春檔案" },
+    "translations": { "en": "Seishun Archive (Youth Archive)", "zh": "Seishun Archive (青春檔案)" },
     "album": "青春アーカイブ",
     "releaseDate": "2019/03/22",
     "coverUrl": "/assets/cover_images/seishun_archive.png",
@@ -810,7 +817,7 @@
   },
   {
     "title": "君と僕はアルビレオ 惹かれ合う彗星テイル",
-    "translations": { "en": "You and I Are Albireo", "zh": "你與我是輦道增七" },
+    "translations": { "en": "You and I Are Albireo , The Comets Attracting Each Other", "zh": "你與我是天鵝座β，彼此吸引的彗星" },
     "album": "Futurity Step",
     "releaseDate": "2023/12/20",
     "coverUrl": "/assets/cover_images/futurity_step.png",
@@ -818,7 +825,7 @@
   },
   {
     "title": "テレパシー",
-    "translations": { "en": "Telepathy", "zh": "心電感應" },
+    "translations": { "en": "Telepathy", "zh": "Telepathy (心電感應)" },
     "album": "Futurity Step",
     "releaseDate": "2023/12/20",
     "coverUrl": "/assets/cover_images/futurity_step.png",
@@ -826,7 +833,7 @@
   },
   {
     "title": "せーので！",
-    "translations": { "en": "On Three!", "zh": "預備起！" },
+    "translations": { "en": "Se-no de! (On Three!)", "zh": "Se-no de! (預備起！)" },
     "album": "Futurity Step",
     "releaseDate": "2023/12/20",
     "coverUrl": "/assets/cover_images/futurity_step.png",
@@ -834,7 +841,7 @@
   },
   {
     "title": "ハジメノイッポ",
-    "translations": { "en": "First Step", "zh": "第一步" },
+    "translations": { "en": "Hajime no Ippo (First Step)", "zh": "Hajime no Ippo (第一步)" },
     "album": "Futurity Step",
     "releaseDate": "2023/12/20",
     "coverUrl": "/assets/cover_images/futurity_step.png",
@@ -842,7 +849,7 @@
   },
   {
     "title": "恋愛コスモロジー",
-    "translations": { "en": "Love Cosmology", "zh": "戀愛宇宙論" },
+    "translations": { "en": "Renai Cosmology (Love Cosmology)", "zh": "Renai Cosmology (戀愛宇宙論)" },
     "album": "Futurity Step",
     "releaseDate": "2023/12/20",
     "coverUrl": "/assets/cover_images/futurity_step.png",
@@ -850,7 +857,7 @@
   },
   {
     "title": "惑わす星",
-    "translations": { "en": "Bewildering Star", "zh": "令人迷惑之星" },
+    "translations": { "en": "Madowasu Hoshi (Bewildering Star)", "zh": "Madowasu Hoshi (令人迷路之星)" },
     "album": "Futurity Step",
     "releaseDate": "2023/12/20",
     "coverUrl": "/assets/cover_images/futurity_step.png",
@@ -858,7 +865,7 @@
   },
   {
     "title": "いけないんだ",
-    "translations": { "en": "I Shouldn't", "zh": "不可以呢" },
+    "translations": { "en": "Ikenain da (I Shouldn't)", "zh": "Ikenain da (不可以呢)" },
     "album": "Futurity Step",
     "releaseDate": "2023/12/20",
     "coverUrl": "/assets/cover_images/futurity_step.png",
@@ -881,7 +888,7 @@
   },
   {
     "title": "紅藍クロニクル",
-    "translations": { "en": "Crimson & Indigo Chronicle", "zh": "紅藍編年史" },
+    "translations": { "en": "Kurenai Chronicle (Crimson & Indigo Chronicle)", "zh": "Kurenai Chronicle (紅藍編年史)" },
     "album": "紅藍クロニクル",
     "releaseDate": "2020/09/22",
     "coverUrl": "/assets/cover_images/kurenai_chronicle.png",
@@ -896,7 +903,7 @@
   },
   {
     "title": "キズナトキセキ",
-    "translations": { "en": "Bonds and Miracles", "zh": "羈絆與奇蹟" },
+    "translations": { "en": "Kizuna to Kiseki (Bonds and Miracles)", "zh": "Kizuna to Kiseki (羈絆與奇蹟)" },
     "album": "キズナトキセキ",
     "releaseDate": "2024/08/28",
     "coverUrl": "/assets/cover_images/kizunato_kiseki.png",
@@ -911,7 +918,7 @@
   },
   {
     "title": "夢色ワンダー",
-    "translations": { "en": "Dream-Colored Wonder", "zh": "夢色奇蹟" },
+    "translations": { "en": "Yumeiro Wonder (Dream-Colored Wonder)", "zh": "Yumeiro Wonder (夢色奇蹟)" },
     "album": "N/A",
     "releaseDate": "2026/04/15",
     "coverUrl": "/assets/cover_images/yumeiro_wonder.png",
@@ -923,5 +930,12 @@
     "releaseDate": "2026/04/17",
     "coverUrl": "/assets/cover_images/beep_beep.png",
     "slug": "/songs/beep_beep"
+  },
+  {
+    "title": "Merry Go Home",
+    "album": "Merry Go Home",
+    "releaseDate": "2026/12/25",
+    "coverUrl": "/assets/cover_images/merry_go_home.png",
+    "slug": "/songs/merry_go_home"
   }
 ]
