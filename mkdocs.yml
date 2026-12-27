@@ -204,6 +204,8 @@ nav:
           - 'BEEP BEEP': songs/beep_beep.md
       - 'Merry Go Home':
           - 'Merry Go Home': songs/merry_go_home.md
+      - '花言葉':
+          - '花言葉': songs/hanakotoba.md
   - '🛍️ 公式商品 Goods (Beta!!)': goods/goods_index.md
   - '🗺️ 聖地巡禮地圖 Pilgrimage Map (WIP!!)': pilgrimage/pilgrimage.md
   - '📖 活動年表 Biography (WIP!!)': biography/biography.md

@@ -937,5 +937,13 @@
     "releaseDate": "2026/12/25",
     "coverUrl": "/assets/cover_images/merry_go_home.png",
     "slug": "/songs/merry_go_home"
+  },
+  {
+    "title": "花言葉",
+    "album": "花言葉",
+    "translations": { "en": "Hanakotoba (The Language of Flowers)", "zh": "Hanakotoba (花語)" },
+    "releaseDate": "2026/12/25",
+    "coverUrl": "/assets/cover_images/hanakotoba.png",
+    "slug": "/songs/hanakotoba"
   }
 ]
