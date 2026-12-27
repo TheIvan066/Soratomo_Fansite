@@ -1,6 +1,7 @@
 (function () {
   const JSON_URL = '/data/biography.json';
   const STORAGE_KEY = 'soratomo_lang';
+  const SESSION_STATE_KEY = 'soratomo_bio_session_v1';
   const DEBUT_TS = new Date(2017, 8, 7).getTime(); // Sept 7, 2017
 
   const UI_DICT = {
@@ -30,6 +31,7 @@
       watchOnYouTube: 'Watch on YouTube',
       preDebutShow: 'Pre-debut ({n})',
       preDebutHide: 'Hide pre-debut ({n})',
+      playVideo: 'Play video',
       tags: {
         milestone: 'Milestone',
         life: 'Life',
@@ -74,6 +76,7 @@
       watchOnYouTube: 'YouTubeで見る',
       preDebutShow: 'デビュー前 ({n})',
       preDebutHide: 'デビュー前を隠す ({n})',
+      playVideo: '動画を再生',
       tags: {
         milestone: 'マイルストーン',
         life: 'ライフ',
@@ -118,6 +121,7 @@
       watchOnYouTube: '在 YouTube 上觀看',
       preDebutShow: '出道前 ({n})',
       preDebutHide: '隱藏出道前 ({n})',
+      playVideo: '播放影片',
       tags: {
         milestone: '里程碑',
         life: '生活',
@@ -138,7 +142,7 @@
     }
   };
 
-   const BIO_TAG_COLORS = {
+  const BIO_TAG_COLORS = {
     milestone: { bg: '#ec4899', text: '#ffffff' },
     life: { bg: '#14b8a6', text: '#0f172a' },
     debut: { bg: '#f43f5e', text: '#ffffff' },
@@ -156,7 +160,7 @@
     others: { bg: '#64748b', text: '#ffffff' }
   };
 
-   const TAG_CANONICAL_MAP = {
+  const TAG_CANONICAL_MAP = {
     major_milestone: 'milestone',
     minor_milestone: null,
     life_events: 'life',
@@ -172,22 +176,63 @@
     game: 'games'
   };
 
+  function loadSessionState() {
+    try {
+      const raw = sessionStorage.getItem(SESSION_STATE_KEY);
+      if (!raw) return {};
+      return JSON.parse(raw) || {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveSessionState(extra = {}) {
+    try {
+      const scroller = document.getElementById('bio-htl-scroller');
+      const payload = {
+        view: state.view,
+        sort: state.sort,
+        searchMode: state.searchMode,
+        searchQuery: state.searchQuery,
+        caseSensitive: state.caseSensitive,
+        milestonesOnly: state.milestonesOnly,
+        preDebutExpanded: state.preDebutExpanded,
+        dateFrom: state.dateFrom,
+        dateTo: state.dateTo,
+        selectedTags: Array.from(state.selectedTags),
+        isFilterDrawerOpen: state.isFilterDrawerOpen,
+        activeYear: state.activeYear,
+        timelineScrollLeft: scroller ? scroller.scrollLeft : (state.savedTimelineScrollLeft || 0),
+        pageScrollY: window.scrollY || window.pageYOffset || 0,
+        ...extra
+      };
+      sessionStorage.setItem(SESSION_STATE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  const savedSession = loadSessionState();
+
   let state = {
     lang: ['en', 'ja', 'zh'].includes(localStorage.getItem(STORAGE_KEY))
       ? localStorage.getItem(STORAGE_KEY)
       : 'en',
-    view: 'timeline',
-    sort: 'oldest',
-    searchMode: 'ANY',
-    searchQuery: '',
-    caseSensitive: false,
-    milestonesOnly: true,
-    preDebutExpanded: false,
-    dateFrom: '',
-    dateTo: '',
-    selectedTags: new Set(),
-    isFilterDrawerOpen: false,
-    activeYear: null,
+    view: savedSession.view === 'table' ? 'table' : 'timeline',
+    sort: savedSession.sort === 'newest' ? 'newest' : 'oldest',
+    searchMode: ['ANY', 'ALL', 'EXCLUDE'].includes(savedSession.searchMode) ? savedSession.searchMode : 'ANY',
+    searchQuery: typeof savedSession.searchQuery === 'string' ? savedSession.searchQuery : '',
+    caseSensitive: Boolean(savedSession.caseSensitive),
+    milestonesOnly: typeof savedSession.milestonesOnly === 'boolean' ? savedSession.milestonesOnly : true,
+    preDebutExpanded: Boolean(savedSession.preDebutExpanded),
+    dateFrom: typeof savedSession.dateFrom === 'string' ? savedSession.dateFrom : '',
+    dateTo: typeof savedSession.dateTo === 'string' ? savedSession.dateTo : '',
+    selectedTags: new Set(Array.isArray(savedSession.selectedTags) ? savedSession.selectedTags : []),
+    isFilterDrawerOpen: Boolean(savedSession.isFilterDrawerOpen),
+    activeYear: savedSession.activeYear || null,
+    savedTimelineScrollLeft: Number(savedSession.timelineScrollLeft) || 0,
+    savedPageScrollY: Number(savedSession.pageScrollY) || 0,
+    shouldRestoreScroll: Boolean(savedSession.timelineScrollLeft || savedSession.pageScrollY),
     activeModalEvent: null,
     events: [],
     allTags: new Set(),
@@ -195,6 +240,13 @@
   };
 
   let bootInFlight = false;
+  let globalListenersBound = false;
+  let saveScrollTimer = null;
+
+  function scheduleSaveSession() {
+    if (saveScrollTimer) clearTimeout(saveScrollTimer);
+    saveScrollTimer = setTimeout(() => saveSessionState(), 150);
+  }
 
   function t(key, vars = {}) {
     const dict = UI_DICT[state.lang] || UI_DICT.en;
@@ -297,8 +349,8 @@
   function isMilestone(ev) {
     if (ev.milestone === true) return true;
     return Array.isArray(ev.tags) && ev.tags.some(tag => {
-      const t = String(tag).toLowerCase();
-      return t === 'milestone' || t === 'major_milestone';
+      const tKey = String(tag).toLowerCase();
+      return tKey === 'milestone' || tKey === 'major_milestone';
     });
   }
 
@@ -312,7 +364,7 @@
     return firstTag ? getTagConfig(firstTag).bg : '#38bdf8';
   }
 
-    function parseYouTubeStartSeconds(raw) {
+  function parseYouTubeStartSeconds(raw) {
     if (!raw) return 0;
     const str = String(raw).trim().toLowerCase();
     if (/^\d+$/.test(str)) return Number(str);
@@ -326,7 +378,7 @@
     return total;
   }
 
-  function getYouTubeEmbedUrl(url) {
+  function getYouTubeEmbedUrl(url, autoplay = false) {
     if (!url) return '';
     try {
       const parsed = new URL(url);
@@ -353,6 +405,8 @@
       const startSec = parseYouTubeStartSeconds(startRaw);
       const params = new URLSearchParams();
       if (startSec > 0) params.set('start', String(startSec));
+      if (autoplay) params.set('autoplay', '1');
+      params.set('rel', '0');
 
       const qs = params.toString();
       return `https://www.youtube.com/embed/${videoId}${qs ? `?${qs}` : ''}`;
@@ -414,6 +468,22 @@
     return null;
   }
 
+  function renderYouTubeFacadeHtml(url, title) {
+    const vid = getYouTubeVideoId(url);
+    const embedUrl = getYouTubeEmbedUrl(url, true);
+    const thumbUrl = vid ? `https://img.youtube.com/vi/${vid}/hqdefault.jpg` : '';
+    return `
+      <div class="bio-content-block">
+        <div class="bio-video-wrap bio-yt-facade" data-embed-url="${escapeHtml(embedUrl)}" role="button" tabindex="0" aria-label="${escapeHtml(t('playVideo'))}">
+          ${thumbUrl ? `<img class="bio-yt-facade-thumb" src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async">` : ''}
+          <span class="bio-yt-facade-play" aria-hidden="true">▶</span>
+        </div>
+        <div style="margin-top:0.4rem;">
+          <a class="bio-source-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">▶ ${escapeHtml(t('watchOnYouTube'))} ↗</a>
+        </div>
+      </div>
+    `;
+  }
 
   function buildEventBodyHtml(ev, title) {
     let bodyHtml = '';
@@ -421,18 +491,13 @@
       bodyHtml = ev.content.map(block => {
         if (block.type === 'text') return `<div class="bio-content-block">${getLocalizedText(block)}</div>`;
         if (block.type === 'image' && block.url) {
-          return `<div class="bio-content-block"><img src="${escapeHtml(block.url)}" alt="${escapeHtml(block.alt || title)}" loading="lazy"></div>`;
+          return `<div class="bio-content-block"><img src="${escapeHtml(block.url)}" alt="${escapeHtml(block.alt || title)}" loading="lazy" decoding="async"></div>`;
         }
         if (block.type === 'video' && block.url) {
           if (isYouTubeUrl(block.url)) {
-            return `
-              <div class="bio-content-block">
-                <div class="bio-video-wrap"><iframe src="${escapeHtml(getYouTubeEmbedUrl(block.url))}" allowfullscreen></iframe></div>
-                <div style="margin-top:0.4rem;"><a class="bio-source-link" href="${escapeHtml(block.url)}" target="_blank" rel="noopener noreferrer">▶ ${escapeHtml(t('watchOnYouTube'))} ↗</a></div>
-              </div>
-            `;
+            return renderYouTubeFacadeHtml(block.url, title);
           }
-          return `<div class="bio-content-block"><video controls preload="metadata" style="width:100%;border-radius:0.5rem;border:1px solid #334155;"><source src="${escapeHtml(block.url)}" type="video/mp4"></video></div>`;
+          return `<div class="bio-content-block"><video controls preload="none" style="width:100%;border-radius:0.5rem;border:1px solid #334155;"><source src="${escapeHtml(block.url)}" type="video/mp4"></video></div>`;
         }
         return '';
       }).join('');
@@ -440,21 +505,16 @@
       const imgs = ev.images || (ev.image ? [ev.image] : []);
       imgs.forEach(img => {
         const url = typeof img === 'string' ? img : img?.url;
-        if (url) bodyHtml += `<div class="bio-content-block"><img src="${escapeHtml(url)}" alt="${escapeHtml(title)}" loading="lazy"></div>`;
+        if (url) bodyHtml += `<div class="bio-content-block"><img src="${escapeHtml(url)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async"></div>`;
       });
       const vids = ev.videos || (ev.video ? [ev.video] : []);
       vids.forEach(vid => {
         const url = typeof vid === 'string' ? vid : vid?.url;
         if (!url) return;
         if (isYouTubeUrl(url)) {
-          bodyHtml += `
-            <div class="bio-content-block">
-              <div class="bio-video-wrap"><iframe src="${escapeHtml(getYouTubeEmbedUrl(url))}" allowfullscreen></iframe></div>
-              <div style="margin-top:0.4rem;"><a class="bio-source-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">▶ ${escapeHtml(t('watchOnYouTube'))} ↗</a></div>
-            </div>
-          `;
+          bodyHtml += renderYouTubeFacadeHtml(url, title);
         } else {
-          bodyHtml += `<div class="bio-content-block"><video controls preload="metadata" style="width:100%;border-radius:0.5rem;border:1px solid #334155;"><source src="${escapeHtml(url)}" type="video/mp4"></video></div>`;
+          bodyHtml += `<div class="bio-content-block"><video controls preload="none" style="width:100%;border-radius:0.5rem;border:1px solid #334155;"><source src="${escapeHtml(url)}" type="video/mp4"></video></div>`;
         }
       });
       const desc = getLocalizedText(ev.description || ev.mainDescription);
@@ -505,7 +565,7 @@
       .bio-lang-btn:hover, .bio-switch-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
       .bio-lang-btn.is-active, .bio-switch-btn.is-active { background: #ffffff; color: #0f172a; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
 
-      .bio-sticky-bar { position: sticky; top: 3.1rem; z-index: 25; background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(8px); border: 1px solid #374151; border-radius: 0.5rem; padding: 0.55rem 0.75rem; margin-bottom: 0.85rem; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); }
+      .bio-sticky-bar { position: sticky; top: 3.1rem; z-index: 25; background: rgba(15, 23, 42, 0.96); border: 1px solid #374151; border-radius: 0.5rem; padding: 0.55rem 0.75rem; margin-bottom: 0.85rem; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); }
       .bio-search-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
       .bio-search-input { flex: 1 1 200px; min-width: 140px; padding: 0.36rem 0.65rem; border-radius: 0.375rem; border: 1px solid #4b5563; background: #0f172a; color: #f8fafc; font-size: 0.8rem; outline: none; box-sizing: border-box; }
       .bio-search-input:focus { border-color: #60a5fa; }
@@ -544,6 +604,7 @@
         scroll-behavior: smooth;
         scrollbar-color: #475569 #0f172a;
         scrollbar-width: thin;
+        -webkit-overflow-scrolling: touch;
       }
       .bio-htl-scroller::-webkit-scrollbar { height: 8px; width: 8px; }
       .bio-htl-scroller::-webkit-scrollbar-track { background: #0f172a; }
@@ -631,9 +692,9 @@
 
       .bio-empty { text-align: center; padding: 2.5rem 1rem; color: #94a3b8; font-size: 0.9rem; }
 
-      #bio-detail-backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8); backdrop-filter: blur(4px); z-index: 100040; justify-content: center; align-items: center; padding: 1rem; box-sizing: border-box; overflow-y: auto; }
+      #bio-detail-backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88); z-index: 100040; justify-content: center; align-items: center; padding: 1rem; box-sizing: border-box; overflow-y: auto; }
       #bio-detail-backdrop.open { display: flex; }
-      #bio-detail-card { position: relative; width: min(680px, 96vw); max-height: 90vh; overflow-y: auto; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 0.75rem; padding: 1.25rem 1.35rem; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75); box-sizing: border-box; }
+      #bio-detail-card { position: relative; width: min(680px, 96vw); max-height: 90vh; overflow-y: auto; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 0.75rem; padding: 1.25rem 1.35rem; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75); box-sizing: border-box; -webkit-overflow-scrolling: touch; }
       #bio-detail-close-btn { position: sticky; top: 0; float: right; background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 0.375rem; padding: 0.25rem 0.6rem; font-size: 0.85rem; font-weight: 700; cursor: pointer; z-index: 3; }
       #bio-detail-close-btn:hover { background: #dc2626; border-color: #ef4444; color: #ffffff; }
       #bio-detail-date { font-size: 0.8rem; font-weight: 800; color: #93c5fd; margin-bottom: 0.25rem; }
@@ -659,8 +720,7 @@
         display: none;
         position: fixed;
         inset: 0;
-        background: rgba(2, 6, 23, 0.92);
-        backdrop-filter: blur(4px);
+        background: rgba(2, 6, 23, 0.94);
         z-index: 100060;
         justify-content: center;
         align-items: center;
@@ -696,6 +756,29 @@
 
       .bio-video-wrap { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 0.5rem; border: 1px solid #334155; background: #020617; }
       .bio-video-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+      .bio-yt-facade { cursor: pointer; display: block; }
+      .bio-yt-facade-thumb { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; object-fit: cover !important; border: none !important; border-radius: 0 !important; cursor: pointer !important; }
+      .bio-yt-facade-play {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 56px;
+        height: 40px;
+        border-radius: 10px;
+        background: rgba(15, 23, 42, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+        transition: background-color 0.15s ease, transform 0.15s ease;
+        pointer-events: none;
+      }
+      .bio-yt-facade:hover .bio-yt-facade-play { background: #dc2626; transform: translate(-50%, -50%) scale(1.06); }
+
       .bio-sources { margin-top: 0.9rem; padding-top: 0.75rem; border-top: 1px solid #334155; display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
       
       #biography-app .bio-title {
@@ -733,19 +816,19 @@
         color: #ffffff !important;
       }
 
-     @media (max-width: 640px) {
-      #biography-app .bio-title { font-size: 1.2rem !important; margin-bottom: 0.25rem !important; }
-      #biography-app .bio-subtitle { font-size: 0.8rem !important; }
-      .bio-htl-node { width: 250px; flex: 0 0 250px; }
-      .bio-htl-scroller { padding: 1.25rem 2.2rem; }
-      .bio-vlist { padding-left: 1.8rem; }
-      .bio-vitem-dot { left: -1.8rem; transform: translate(5px, -50%); }
-    }
+      @media (max-width: 640px) {
+        #biography-app .bio-title { font-size: 1.2rem !important; margin-bottom: 0.25rem !important; }
+        #biography-app .bio-subtitle { font-size: 0.8rem !important; }
+        .bio-htl-node { width: 250px; flex: 0 0 250px; }
+        .bio-htl-scroller { padding: 1.25rem 2.2rem; }
+        .bio-vlist { padding-left: 1.8rem; }
+        .bio-vitem-dot { left: -1.8rem; transform: translate(5px, -50%); }
+      }
     `;
     document.head.appendChild(style);
   }
 
-    function openLightbox(src, alt) {
+  function openLightbox(src, alt) {
     let lb = document.getElementById('bio-lightbox-backdrop');
     if (!lb) {
       lb = document.createElement('div');
@@ -772,31 +855,44 @@
     document.getElementById('bio-lightbox-backdrop')?.classList.remove('open');
   }
 
-  function setupDetailModal() {
-    if (document.getElementById('bio-detail-backdrop')) return;
-    const backdrop = document.createElement('div');
-    backdrop.id = 'bio-detail-backdrop';
-    backdrop.setAttribute('role', 'dialog');
-    backdrop.setAttribute('aria-modal', 'true');
-    backdrop.innerHTML = `
-      <div id="bio-detail-card">
-        <button id="bio-detail-close-btn" type="button">✕</button>
-        <div id="bio-detail-date"></div>
-        <h2 id="bio-detail-title"></h2>
-        <div id="bio-detail-tags"></div>
-        <div id="bio-detail-body"></div>
-        <div id="bio-detail-sources" class="bio-sources" style="display:none;"></div>
-      </div>
-    `;
-    document.body.appendChild(backdrop);
+  function activateYouTubeFacade(facadeEl) {
+    if (!facadeEl) return;
+    const embedUrl = facadeEl.dataset.embedUrl;
+    if (!embedUrl || facadeEl.querySelector('iframe')) return;
+    const iframe = document.createElement('iframe');
+    iframe.src = embedUrl;
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.allowFullscreen = true;
+    facadeEl.classList.remove('bio-yt-facade');
+    facadeEl.removeAttribute('role');
+    facadeEl.removeAttribute('tabindex');
+    facadeEl.innerHTML = '';
+    facadeEl.appendChild(iframe);
+  }
 
-    backdrop.addEventListener('click', e => { if (e.target === backdrop) closeDetailModal(); });
-    document.getElementById('bio-detail-close-btn')?.addEventListener('click', closeDetailModal);
+  function bindGlobalListeners() {
+    if (globalListenersBound) return;
+    globalListenersBound = true;
 
     document.addEventListener('click', e => {
       const target = e.target;
-      if (target && target.tagName === 'IMG' && target.closest('.bio-content-block')) {
+      if (!target) return;
+
+      const facade = target.closest('.bio-yt-facade');
+      if (facade) {
+        e.preventDefault();
+        activateYouTubeFacade(facade);
+        return;
+      }
+
+      if (target.tagName === 'IMG' && target.closest('.bio-content-block') && !target.classList.contains('bio-yt-facade-thumb')) {
         openLightbox(target.src, target.alt);
+        return;
+      }
+
+      const sourceLink = target.closest('a.bio-source-link');
+      if (sourceLink) {
+        saveSessionState();
       }
     });
 
@@ -805,10 +901,42 @@
         const lb = document.getElementById('bio-lightbox-backdrop');
         if (lb && lb.classList.contains('open')) closeLightbox();
         else closeDetailModal();
+      } else if ((e.key === 'Enter' || e.key === ' ') && e.target?.classList?.contains('bio-yt-facade')) {
+        e.preventDefault();
+        activateYouTubeFacade(e.target);
       }
+    });
+
+    window.addEventListener('scroll', scheduleSaveSession, { passive: true });
+    window.addEventListener('pagehide', () => saveSessionState());
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveSessionState();
     });
   }
 
+  function setupDetailModal() {
+    if (!document.getElementById('bio-detail-backdrop')) {
+      const backdrop = document.createElement('div');
+      backdrop.id = 'bio-detail-backdrop';
+      backdrop.setAttribute('role', 'dialog');
+      backdrop.setAttribute('aria-modal', 'true');
+      backdrop.innerHTML = `
+        <div id="bio-detail-card">
+          <button id="bio-detail-close-btn" type="button">✕</button>
+          <div id="bio-detail-date"></div>
+          <h2 id="bio-detail-title"></h2>
+          <div id="bio-detail-tags"></div>
+          <div id="bio-detail-body"></div>
+          <div id="bio-detail-sources" class="bio-sources" style="display:none;"></div>
+        </div>
+      `;
+      document.body.appendChild(backdrop);
+
+      backdrop.addEventListener('click', e => { if (e.target === backdrop) closeDetailModal(); });
+      document.getElementById('bio-detail-close-btn')?.addEventListener('click', closeDetailModal);
+    }
+    bindGlobalListeners();
+  }
 
   function openDetailModal(ev) {
     if (!ev) return;
@@ -850,7 +978,9 @@
     state.activeModalEvent = null;
     document.getElementById('bio-detail-backdrop')?.classList.remove('open');
     const bodyEl = document.getElementById('bio-detail-body');
-    if (bodyEl) bodyEl.querySelectorAll('iframe').forEach(f => f.setAttribute('src', ''));
+    if (bodyEl) {
+      bodyEl.querySelectorAll('iframe').forEach(f => f.remove());
+    }
   }
 
   function renderBadgesHtml(tags) {
@@ -883,7 +1013,7 @@
         const toTs = parseEventDate({ date: state.dateTo }).ts;
         if (toTs && dateMeta.ts > toTs) return false;
       }
-       if (state.selectedTags.size > 0) {
+      if (state.selectedTags.size > 0) {
         const evTags = (ev.tags || []).map(getCanonicalTag).filter(Boolean);
         const sel = Array.from(state.selectedTags);
         const matches = sel.filter(s => evTags.includes(s)).length;
@@ -941,7 +1071,7 @@
 
       <div id="bio-sticky-bar" class="bio-sticky-bar">
         <div class="bio-search-row">
-          <input type="text" id="bio-search-input" class="bio-search-input">
+          <input type="text" id="bio-search-input" class="bio-search-input" value="${escapeHtml(state.searchQuery)}">
           <button type="button" id="bio-case-btn" class="bio-btn" title="Aa">Aa</button>
           <button type="button" id="bio-milestone-btn" class="bio-btn is-milestone"></button>
           <button type="button" id="bio-filter-toggle-btn" class="bio-btn"></button>
@@ -956,9 +1086,9 @@
           <div class="bio-drawer-row">
             <div class="bio-date-group">
               <span id="bio-date-from-lbl"></span>
-              <input type="date" id="bio-date-from" class="bio-date-input">
+              <input type="date" id="bio-date-from" class="bio-date-input" value="${escapeHtml(state.dateFrom)}">
               <span id="bio-date-to-lbl"></span>
-              <input type="date" id="bio-date-to" class="bio-date-input">
+              <input type="date" id="bio-date-to" class="bio-date-input" value="${escapeHtml(state.dateTo)}">
               <button type="button" id="bio-clear-dates-btn" class="bio-btn"></button>
             </div>
             <div class="bio-mode-group">
@@ -982,6 +1112,7 @@
       btn.addEventListener('click', () => {
         state.lang = btn.dataset.lang;
         localStorage.setItem(STORAGE_KEY, state.lang);
+        saveSessionState();
         updateView(root);
         if (state.activeModalEvent) openDetailModal(state.activeModalEvent);
       });
@@ -989,16 +1120,17 @@
 
     root.querySelector('#bio-search-input')?.addEventListener('input', e => {
       state.searchQuery = e.target.value;
+      saveSessionState();
       renderContent(root);
     });
-    root.querySelector('#bio-case-btn')?.addEventListener('click', () => { state.caseSensitive = !state.caseSensitive; updateView(root); });
-    root.querySelector('#bio-milestone-btn')?.addEventListener('click', () => { state.milestonesOnly = !state.milestonesOnly; updateView(root); });
-    root.querySelector('#bio-filter-toggle-btn')?.addEventListener('click', () => { state.isFilterDrawerOpen = !state.isFilterDrawerOpen; syncControls(root); });
-    root.querySelector('#bio-sort-select')?.addEventListener('change', e => { state.sort = e.target.value; renderContent(root); });
-    root.querySelector('#bio-view-timeline')?.addEventListener('click', () => { state.view = 'timeline'; updateView(root); });
-    root.querySelector('#bio-view-table')?.addEventListener('click', () => { state.view = 'table'; updateView(root); });
-    root.querySelector('#bio-date-from')?.addEventListener('change', e => { state.dateFrom = e.target.value; renderContent(root); });
-    root.querySelector('#bio-date-to')?.addEventListener('change', e => { state.dateTo = e.target.value; renderContent(root); });
+    root.querySelector('#bio-case-btn')?.addEventListener('click', () => { state.caseSensitive = !state.caseSensitive; saveSessionState(); updateView(root); });
+    root.querySelector('#bio-milestone-btn')?.addEventListener('click', () => { state.milestonesOnly = !state.milestonesOnly; saveSessionState(); updateView(root); });
+    root.querySelector('#bio-filter-toggle-btn')?.addEventListener('click', () => { state.isFilterDrawerOpen = !state.isFilterDrawerOpen; saveSessionState(); syncControls(root); });
+    root.querySelector('#bio-sort-select')?.addEventListener('change', e => { state.sort = e.target.value; saveSessionState(); renderContent(root); });
+    root.querySelector('#bio-view-timeline')?.addEventListener('click', () => { state.view = 'timeline'; saveSessionState(); updateView(root); });
+    root.querySelector('#bio-view-table')?.addEventListener('click', () => { state.view = 'table'; saveSessionState(); updateView(root); });
+    root.querySelector('#bio-date-from')?.addEventListener('change', e => { state.dateFrom = e.target.value; saveSessionState(); renderContent(root); });
+    root.querySelector('#bio-date-to')?.addEventListener('change', e => { state.dateTo = e.target.value; saveSessionState(); renderContent(root); });
     root.querySelector('#bio-clear-dates-btn')?.addEventListener('click', () => {
       state.dateFrom = '';
       state.dateTo = '';
@@ -1006,10 +1138,11 @@
       const toEl = root.querySelector('#bio-date-to');
       if (fromEl) fromEl.value = '';
       if (toEl) toEl.value = '';
+      saveSessionState();
       renderContent(root);
     });
     root.querySelectorAll('.bio-mode-btn').forEach(btn => {
-      btn.addEventListener('click', () => { state.searchMode = btn.dataset.mode; updateView(root); });
+      btn.addEventListener('click', () => { state.searchMode = btn.dataset.mode; saveSessionState(); updateView(root); });
     });
     root.querySelector('#bio-reset-all-btn')?.addEventListener('click', () => {
       state.searchQuery = '';
@@ -1019,12 +1152,15 @@
       state.dateFrom = '';
       state.dateTo = '';
       state.selectedTags.clear();
+      state.savedTimelineScrollLeft = 0;
+      state.savedPageScrollY = 0;
       const sEl = root.querySelector('#bio-search-input');
       const fromEl = root.querySelector('#bio-date-from');
       const toEl = root.querySelector('#bio-date-to');
       if (sEl) sEl.value = '';
       if (fromEl) fromEl.value = '';
       if (toEl) toEl.value = '';
+      saveSessionState({ timelineScrollLeft: 0, pageScrollY: 0 });
       updateView(root);
     });
   }
@@ -1110,11 +1246,25 @@
         btn.addEventListener('click', () => {
           if (state.selectedTags.has(tag)) state.selectedTags.delete(tag);
           else state.selectedTags.add(tag);
+          saveSessionState();
           updateView(root);
         });
         cloud.appendChild(btn);
       });
     }
+  }
+
+  function restoreScrollIfNeeded(scroller) {
+    if (!state.shouldRestoreScroll) return;
+    state.shouldRestoreScroll = false;
+    requestAnimationFrame(() => {
+      if (scroller && state.savedTimelineScrollLeft > 0) {
+        scroller.scrollLeft = state.savedTimelineScrollLeft;
+      }
+      if (state.savedPageScrollY > 0) {
+        window.scrollTo({ top: state.savedPageScrollY, behavior: 'auto' });
+      }
+    });
   }
 
   function renderContent(root) {
@@ -1156,6 +1306,7 @@
       }).join('');
 
       mainArea.innerHTML = `<div class="bio-vlist">${itemsHtml}</div>`;
+      restoreScrollIfNeeded(null);
       return;
     }
 
@@ -1226,7 +1377,7 @@
       const thumb = getEventThumbnail(ev);
       const thumbHtml = thumb
         ? `<div class="bio-htl-thumb-wrap">
-             <img class="bio-htl-thumb" src="${escapeHtml(thumb.url)}" alt="${escapeHtml(thumb.alt || title)}" loading="lazy">
+             <img class="bio-htl-thumb" src="${escapeHtml(thumb.url)}" alt="${escapeHtml(thumb.alt || title)}" loading="lazy" decoding="async">
              ${thumb.isVideo ? '<span class="bio-htl-thumb-play">▶</span>' : ''}
            </div>`
         : '';
@@ -1247,7 +1398,6 @@
           </button>
         </div>
       `;
-
     });
 
     mainArea.innerHTML = `
@@ -1264,11 +1414,15 @@
     `;
 
     const scroller = mainArea.querySelector('#bio-htl-scroller');
+    if (scroller) {
+      scroller.addEventListener('scroll', scheduleSaveSession, { passive: true });
+    }
     mainArea.querySelector('#bio-htl-prev')?.addEventListener('click', () => scroller?.scrollBy({ left: -560, behavior: 'smooth' }));
     mainArea.querySelector('#bio-htl-next')?.addEventListener('click', () => scroller?.scrollBy({ left: 560, behavior: 'smooth' }));
 
     mainArea.querySelector('#bio-predebut-toggle')?.addEventListener('click', () => {
       state.preDebutExpanded = !state.preDebutExpanded;
+      saveSessionState();
       renderContent(root);
     });
 
@@ -1280,6 +1434,7 @@
       pill.addEventListener('click', () => {
         const y = pill.dataset.year;
         state.activeYear = y;
+        saveSessionState();
         yearPills.querySelectorAll('.bio-year-pill').forEach(p => p.classList.toggle('is-active', p.dataset.year === y));
         const escYear = (typeof CSS !== 'undefined' && CSS.escape) ? CSS.escape(y) : y.replace(/"/g, '\\"');
         const target = mainArea.querySelector(`.bio-htl-year-marker[data-year-marker="${escYear}"]`)
@@ -1289,6 +1444,8 @@
         }
       });
     });
+
+    restoreScrollIfNeeded(scroller);
   }
 
   function updateView(root) {
