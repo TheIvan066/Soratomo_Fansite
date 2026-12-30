@@ -1596,6 +1596,39 @@
         "https://spwn.jp/events/191212-watanukisanchino",
         "https://spwn.jp/events/191217-watanukisanchino"
       ]
+    },
+    {
+      "id": "togoshi-hachiman-shrine",
+      "event": "others",
+      "tags": [
+        "others"
+      ],
+      "lat": 35.613958,
+      "lng": 139.720349,
+      "date": "2019-08-29",
+      "image": "/assets/map_images/88adeea9c5fa.jpg",
+      "images": [
+        "/assets/map_images/88adeea9c5fa.jpg"
+      ],
+      "name": {
+        "zh": "戸越八幡神社",
+        "en": "Togoshi Hachiman Shrine",
+        "ja": "戸越八幡神社"
+      },
+      "description": {
+        "zh": "以前參拜過的神社。因會員限定的關係圖為 Google Map 轉載",
+        "en": "The shrine she went to in the past. The content is fanclub exclusive, therefore the image is taken from Google Maps",
+        "ja": "昔行っていた神社。会員コンテンツなので画像はグーグルマップからのものです"
+      },
+      "sourceLabel": {
+        "zh": "來源連結",
+        "en": "Source",
+        "ja": "出典・リンク"
+      },
+      "sourceUrl": "https://sp.ch.nicovideo.jp/tokinosora/blomaga/ar1804998",
+      "sourceUrls": [
+        "https://sp.ch.nicovideo.jp/tokinosora/blomaga/ar1804998"
+      ]
     }
   ]
 }
